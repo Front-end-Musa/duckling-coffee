@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "experimentalDecorators": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": [],
+    "ignoreDeprecations": "6.0"
+  },
+  "include": [
+    "tests/**/*.test.ts",
+    "src/app/core/menu-configuration.ts",
+    "src/app/core/menu.models.ts",
+    "src/app/menu/demo-menu.data.ts",
+    "tests/types/**/*.d.ts"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "projects": {
+    "utenok": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "server": "src/main.server.ts",
+            "outputMode": "static",
+            "tsConfig": "tsconfig.json",
+            "index": "src/index.html",
+            "styles": ["src/styles.css"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "outputHashing": "all"
+          },
+          "configurations": {
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            },
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/menu/menu-config.ts",
+                  "with": "src/app/menu/menu-config.production.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "fonts/**",
+                  "input": "public"
+                },
+                {
+                  "glob": "duck.svg",
+                  "input": "public"
+                },
+                {
+                  "glob": "icon-192.png",
+                  "input": "public"
+                },
+                {
+                  "glob": "icon-512.png",
+                  "input": "public"
+                },
+                {
+                  "glob": "apple-touch-icon.png",
+                  "input": "public"
+                },
+                {
+                  "glob": "manifest.webmanifest",
+                  "input": "public"
+                },
+                {
+                  "glob": "404.html",
+                  "input": "public"
+                },
+                {
+                  "glob": "social.png",
+                  "input": "public"
+                }
+              ]
+            },
+            "demo": {
+              "optimization": true
+            }
+          },
+          "defaultConfiguration": "demo"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "utenok:build:development"
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}

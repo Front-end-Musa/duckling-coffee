@@ -1,0 +1,164 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+header {
+  border: 0;
+  gap: clamp(8px, 1.3vw, 20px);
+}
+.brand,
+.cart,
+.lang {
+  flex: none;
+}
+.brand {
+  gap: 8px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+.brand img {
+  border-radius: 0;
+  height: auto;
+}
+.brand i {
+  color: var(--gold);
+  font: italic 500 1.08em var(--display);
+}
+nav a {
+  min-height: 44px;
+}
+.lang {
+  margin-right: 0;
+  font-size: 13px;
+  letter-spacing: 0.025em;
+  gap: 5px;
+}
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.lang a {
+  min-height: 44px;
+  min-width: 34px;
+  color: var(--muted);
+}
+.lang a:hover {
+  color: var(--paper);
+}
+.lang a[aria-current="page"] {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cart {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+}
+.cart:hover {
+  background: var(--gold);
+}
+.cart b {
+  background: var(--ink);
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1050px) {
+  .mobile {
+    order: 1;
+  }
+  nav {
+    display: grid;
+    position: absolute;
+    width: 100%;
+    background: var(--ink);
+    box-shadow: var(--shadow);
+    border-bottom: 1px solid var(--line);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    top: 100%;
+    left: 0;
+    gap: 0;
+    padding: 8px 16px 16px;
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+  }
+  nav.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  nav a {
+    justify-content: flex-start;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 440px) {
+  header {
+    gap: 6px;
+  }
+  .brand img {
+    width: 32px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .cart {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 15px;
+  }
+  .brand img {
+    width: 26px;
+  }
+}
+.compact-language {
+  display: none;
+}
+@media (max-width: 1150px) {
+  nav {
+    gap: 14px;
+  }
+  nav a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 460px) {
+  .lang {
+    display: none;
+  }
+  .compact-language {
+    display: block;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 4px;
+    border: none;
+    background: var(--ink);
+    color: var(--gold);
+    font-weight: bold;
+    font-size: 16px;
+  }
+}
+@media (max-width: 360px) {
+  header {
+    gap: 2px;
+  }
+  .brand span {
+    display: grid;
+    text-align: left;
+    line-height: 1.05;
+  }
+  .cart {
+    padding-inline: 6px;
+  }
+}

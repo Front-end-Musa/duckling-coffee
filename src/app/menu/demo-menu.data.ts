@@ -1,0 +1,127 @@
+import type { MenuCatalog } from "../core/menu.models.ts";
+
+import { localized } from "../i18n/demo";
+export const DEMO_MENU: MenuCatalog = {
+  categories: [
+    { id: "coffee", name: localized("coffee"), order: 1 },
+    {
+      id: "cold-drinks",
+      name: localized("cold"),
+      order: 2,
+    },
+    { id: "tea", name: localized("tea"), order: 3 },
+    { id: "lemonades", name: localized("lemonades"), order: 4 },
+    {
+      id: "milkshakes",
+      name: localized("shakes"),
+      order: 5,
+    },
+    { id: "bakery", name: localized("bakery"), order: 6 },
+    { id: "desserts", name: localized("desserts"), order: 7 },
+  ],
+  products: [
+    {
+      id: "demo-cappuccino",
+      slug: "kapuchino",
+      name: localized("cap"),
+      description: localized("capDesc"),
+      categoryId: "coffee",
+      image: "item0.webp",
+      sizes: [
+        { id: "300", label: localized("ml300"), priceKzt: 1200 },
+        { id: "400", label: localized("ml400"), priceKzt: 1500 },
+      ],
+      extras: [{ id: "oat", name: localized("oatMilk"), priceKzt: 300 }],
+      customization: {
+        milk: {
+          id: "milk",
+          label: localized("milk"),
+          required: false,
+          options: [
+            { id: "whole", name: localized("whole"), priceKzt: 0 },
+            { id: "oat", name: localized("oat"), priceKzt: 300 },
+          ],
+        },
+        syrup: {
+          id: "syrup",
+          label: localized("syrup"),
+          required: false,
+          options: [
+            { id: "vanilla", name: localized("vanilla"), priceKzt: 200 },
+            {
+              id: "caramel",
+              name: localized("caramel"),
+              priceKzt: 200,
+            },
+          ],
+        },
+        espressoShots: {
+          label: localized("shots"),
+          max: 3,
+          priceEachKzt: 300,
+        },
+      },
+      ingredients: [localized("espresso"), localized("milk")],
+      allergens: [localized("milk")],
+      available: true,
+      featured: true,
+      order: 1,
+      demo: true,
+    },
+    {
+      id: "demo-americano",
+      slug: "americano",
+      name: localized("americano"),
+      description: localized("americanoDesc"),
+      categoryId: "coffee",
+      image: "item2.webp",
+      sizes: [
+        { id: "250", label: localized("ml250"), priceKzt: 900 },
+        { id: "350", label: localized("ml350"), priceKzt: 1100 },
+      ],
+      customization: {
+        espressoShots: {
+          label: localized("shots"),
+          max: 2,
+          priceEachKzt: 300,
+        },
+      },
+      ingredients: [localized("espresso"), localized("water")],
+      allergens: [],
+      available: true,
+      featured: false,
+      order: 2,
+      demo: true,
+    },
+    {
+      id: "demo-iced-latte",
+      slug: "ajs-latte",
+      name: localized("iced"),
+      description: localized("icedDesc"),
+      categoryId: "cold-drinks",
+      image: "item1.webp",
+      sizes: [{ id: "400", label: localized("ml400"), priceKzt: 1500 }],
+      ingredients: [localized("espresso"), localized("milk"), localized("ice")],
+      allergens: [localized("milk")],
+      available: true,
+      featured: true,
+      order: 1,
+      demo: true,
+    },
+    {
+      id: "demo-croissant",
+      slug: "kruassan",
+      name: localized("croissant"),
+      description: localized("croissantDesc"),
+      categoryId: "bakery",
+      image: "item3.webp",
+      sizes: [{ id: "90", label: localized("g90"), priceKzt: 1000 }],
+      ingredients: [localized("flour"), localized("butter")],
+      allergens: [localized("gluten"), localized("milk")],
+      available: true,
+      featured: false,
+      order: 1,
+      demo: true,
+    },
+  ],
+};

@@ -1,0 +1,15 @@
+{
+  "name": "Утенок coffee",
+  "short_name": "Утенок coffee",
+  "lang": "ru",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#272723",
+  "theme_color": "#272723",
+  "icons": [
+    {"src": "/icon-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "/icon-512.png", "type": "image/png", "sizes": "512x512"}
+  ]
+}

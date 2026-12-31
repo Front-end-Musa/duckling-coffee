@@ -1,0 +1,115 @@
+@let locale=lang.locale();
+<section id="about" class="wrap split">
+  <div>
+    <h2>{{t('about')}}</h2>
+    <img class="duck" src="duck.svg" alt="" width="78" height="78" />
+  </div>
+  <div>
+    <h3>{{t('neighbour')}}</h3>
+    <p>{{t('story').replace('{seats}',shop.seats.toString())}}</p>
+  </div>
+</section>
+@if(photos.length){
+<section id="gallery">
+  <div class="lead">
+    <h2>{{t('gallery')}}</h2>
+    @if(shop.notices){<span>{{shop.notices.illustrations[locale]}}</span>}
+  </div>
+  <div class="spread">
+    @for(photo of photos;track photo.src){
+    <button
+      aria-haspopup="dialog"
+      (click)="current.set($index);viewer.showModal()"
+    >
+      <picture>
+            <source type="image/avif" [attr.srcset]="photo.src | photoSet: 'avif'" sizes="(max-width: 740px) 45vw, (max-width: 1422px) 36vw, 510px" />
+            <img sizes="(max-width: 740px) 45vw, (max-width: 1422px) 36vw, 510px" [attr.srcset]="photo.src | photoSet: 'webp'"
+        loading="lazy"
+        decoding="async"
+        [src]="photo.src"
+        [alt]="photo.alt[locale]"
+      /></picture></button
+    >}
+  </div>
+  <dialog
+    #viewer
+    class="viewer"
+    [attr.aria-label]="t('gallery')"
+    (keydown.arrowleft)="move(-1)"
+    (keydown.arrowright)="move(1)"
+    (click)="$event.target===viewer ? viewer.close() : null"
+  >
+    <button
+      class="close"
+      autofocus
+      [attr.aria-label]="t('close')"
+      (click)="viewer.close()"
+    >
+      ×
+    </button>
+    <img
+      loading="lazy"
+      [src]="photos[current()].src"
+      [alt]="photos[current()].alt[locale]"
+      (touchstart)="begin($event)"
+      (touchend)="end($event)"
+    />
+    <div class="tools">
+      <button [attr.aria-label]="t('previous')" (click)="move(-1)">
+        <ui-icon name="arrow" />
+      </button>
+      <span aria-live="polite"
+        >{{current()+1}} / {{photos.length}} ·
+        {{photos[current()].alt[locale]}}</span
+      >
+      <button [attr.aria-label]="t('next')" (click)="move(1)">
+        <ui-icon name="arrow" />
+      </button>
+    </div>
+  </dialog>
+</section>
+}
+<section id="reviews">
+  <div class="wrap split">
+    <div>
+      <h2>{{t('reviews')}}</h2>
+      @if(rating()){
+      <p>{{t('rating')}} · {{rating()}} / 5</p>
+      }
+    </div>
+    <div>
+      @for(review of reviews;track $index){
+      <figure>
+        <blockquote [attr.lang]="review.locale">«{{review.text}}»</blockquote>
+        <figcaption>{{review.author}}</figcaption>
+      </figure>
+      }@empty{
+      <p>{{t('feedback')}}</p>
+      }
+      <a [href]="shop.reviews" target="_blank" rel="noopener"
+        >{{t('readReviews')}} ↗</a
+      >
+    </div>
+  </div>
+</section>
+<section id="location" class="wrap split">
+  <h2>{{t('contact')}}</h2>
+  <div>
+    <address>
+      {{shop.city[locale]}}, {{shop.street[locale]}}<br />{{shop.complex[locale]}}
+    </address>
+    @if(shop.openingHours){
+    <p>{{t('hours')}} · {{shop.openingHours[locale]}}</p>
+    }
+    <div class="contacts">
+      <a [href]="shop.instagram" target="_blank" rel="noopener">Instagram ↗</a>
+      @if(phone){<a [href]="'tel:'+phone">{{phone}}</a>} @if(chat){<a
+        [href]="chat"
+        >WhatsApp ↗</a
+      >}
+    </div>
+    <a class="primary" [href]="shop.map" target="_blank" rel="noopener"
+      ><ui-icon name="pin" />{{t('directions')}} · 2GIS</a
+    >
+  </div>
+</section>

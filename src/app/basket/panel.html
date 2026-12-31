@@ -1,0 +1,251 @@
+@if(basket.count()){
+<button class="floating" (click)="show()">
+  <ui-icon name="bag" />{{t('basket')}} · @for(count of [basket.count()];track
+  count){<span class="basket-count">{{count}}</span>}
+  <b>{{money(basket.total())}}</b>
+</button>
+}
+<dialog
+  #dialog
+  (close)="stop()"
+  class="drawer"
+  aria-labelledby="basket-title"
+  (click)="$event.target===dialog ? dialog.close() : null"
+>
+  <div class="surface">
+    <div class="top">
+      <h2 id="basket-title" #heading tabindex="-1">
+        {{step()==="basket"?t('basket'):step()==="pickup"?t('pickup'):t('yourOrder')}}
+        <small aria-live="polite"
+          >@for(count of [basket.count()];track count){<span
+            class="basket-count"
+            >{{count}}</span
+          >}</small
+        >
+      </h2>
+      <button
+        autofocus
+        class="dismiss"
+        (click)="dialog.close()"
+        [attr.aria-label]="t('close')"
+      >
+        ×
+      </button>
+    </div>
+    @if(step()==="basket"){
+    <div class="contents">
+      @if(basket.notice();as notice){
+      <p role="status" class="notice">
+        @switch(notice){ @case("changed") { {{t('changed')}} } @case("storage"){
+        {{t('storage')}} } @case("limit"){ {{t('limit')}} } }
+        <button
+          (click)="basket.notice.set(null)"
+          [attr.aria-label]="t('dismiss')"
+        >
+          ×
+        </button>
+      </p>
+      } @for(line of basket.lines();track line.key){ @let c=line.configuration;
+      @let name=line.product.name[lang.locale()];
+      <article>
+        <img [src]="line.product.image" alt="" width="86" height="96" />
+        <div class="item">
+          <h3>{{name}}</h3>
+          <p>{{basket.summary(line)}}</p>
+          @if(c.notes){
+          <p class="notes">{{c.notes}}</p>
+          }
+          <div class="links">
+            <button (click)="copied.set('');basket.editRequested.next(line)">
+              {{t('edit')}}
+            </button>
+            <button (click)="basket.remove(line.key)">{{t('remove')}}</button>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="counter">
+            <button
+              [attr.aria-label]="t('minus') + ' '+name"
+              (click)="basket.change(line.key,-1)"
+            >
+              −
+            </button>
+            <span>{{c.quantity}}</span>
+            <button
+              [attr.aria-label]="t('plus') + ' '+name"
+              [disabled]="c.quantity>=99"
+              (click)="basket.change(line.key,1)"
+            >
+              +
+            </button>
+          </div>
+          <div class="amount">
+            @if(c.quantity>1){<small
+              >{{c.quantity}} × {{money(line.unitPriceKzt)}}</small
+            >} <b>{{money(line.unitPriceKzt*c.quantity)}}</b>
+          </div>
+        </div>
+      </article>
+      } @empty {
+      <div class="empty">
+        <img width="86" height="86" src="duck.svg" alt="" />
+        <h3>{{t('empty')}}</h3>
+        <p>{{t('emptyHint')}}</p>
+        <a
+          class="primary"
+          [href]="lang.paths[lang.locale()] + '#menu'"
+          (click)="dialog.close()"
+          >{{t('seeMenu')}}<ui-icon name="arrow"
+        /></a>
+      </div>
+      } @if(basket.count()){
+      <button class="clear" (click)="confirm.showModal()">
+        {{t('clear')}}
+      </button>
+      }
+    </div>
+    @if(basket.count()){
+    <div class="checkout">
+      @if(notices){
+      <p>{{notices.demoPrices[lang.locale()]}}</p>
+      }
+      <div>
+        {{t('items')}} ({{basket.count()}})<span
+          >{{money(basket.subtotal())}}</span
+        >
+      </div>
+      <div class="total" aria-live="polite">
+        {{t('total')}}<b>{{money(basket.total())}}</b>
+      </div>
+      <button class="primary" (click)="begin()">
+        {{t('chooseTime')}} <ui-icon name="arrow" />
+      </button>
+    </div>
+    } } @else {
+    <div class="contents preorder">
+      <button class="back" (click)="go(step()==='pickup'?'basket':'pickup')">
+        <ui-icon
+          name="arrow"
+        />{{step()==="pickup"?t('backBasket'):t('editDetails')}}
+      </button>
+      @if(notices){
+      <p class="demo">{{notices.preview[lang.locale()]}}</p>
+      } @if(step()==="pickup"){
+      <h3>{{t('when')}}</h3>
+      <p>
+        {{t('localTime')}} · {{t('prep').replace('{minutes}',
+        schedule.preparationMinutes.toString())}}
+      </p>
+      @if(expired()){
+      <p role="alert">{{t('expired')}}</p>
+      } @if(slots().length){
+      <label class="pick"
+        ><input
+          type="radio"
+          name="when"
+          [checked]="earliest()"
+          (change)="earliest.set(true)"
+        /><span>{{t('earliest')}}<b>{{label(slots()[0])}}</b></span></label
+      >
+      <label class="pick"
+        ><input
+          type="radio"
+          name="when"
+          [checked]="!earliest()"
+          (change)="earliest.set(false)"
+        />{{t('specific')}}</label
+      >
+      @if(!earliest()){
+      <div class="schedule">
+        <label
+          >{{t('date')}}<select
+            #day
+            (change)="date.set(day.value);selected.set('')"
+          >
+            @for(d of days();track d){
+            <option [value]="d" [selected]="date()===d">
+              {{lang.date(d)}}
+            </option>
+            }
+          </select></label
+        >
+        <label
+          >{{t('time')}}<select #time (change)="selected.set(time.value)">
+            <option value="" [selected]="!valid()" disabled>—</option>
+            @for(s of times();track s){
+            <option [value]="s" [selected]="s===selected()">
+              {{lang.time(s)}}
+            </option>
+            }
+          </select></label
+        >
+      </div>
+      }
+      <label
+        >{{t('name')}} <small>{{t('optional')}}</small>
+        <input
+          #customer
+          [attr.autocomplete]="notices ? 'off' : 'given-name'"
+          maxlength="60"
+          [value]="name()"
+          (input)="name.set(customer.value)"
+      /></label>
+      <label
+        >{{t('orderNotes')}}
+        <small>{{t('optional')}}</small>
+        <textarea
+          #note
+          rows="3"
+          maxlength="300"
+          [value]="notes()"
+          (input)="notes.set(note.value)"
+        ></textarea>
+      </label>
+      }@else{
+      <p role="status">{{t('noSlots')}}</p>
+      } }@else{
+      <h3>{{t('checkMessage')}}</h3>
+      <pre>{{message()}}</pre>
+      @if(link()?.manual){
+      <p>{{t('longOrder')}}</p>
+      } @if(manual()){<label
+        >{{t('manual')}}<textarea
+          #draft
+          readonly
+          rows="5"
+          (focus)="draft.select()"
+          [value]="message()"
+        ></textarea></label
+      >} }
+    </div>
+    <div class="checkout">
+      @if(step()==="pickup"){
+      <button class="primary" [disabled]="!valid()" (click)="review()">
+        {{t('review')}}
+      </button>
+      }@else{
+      <p role="note">{{t('confirmation')}}</p>
+      @if(link();as destination){
+      <a
+        class="primary"
+        target="_blank"
+        rel="noopener noreferrer"
+        [href]="destination.url"
+        (click)="ready() || $event.preventDefault()"
+        >{{t('openChat')}}</a
+      >}
+      <button [class.primary]="!link()" (click)="copy()">
+        {{copied()===message()?t('copied'):t('copy')}}
+      </button>
+      }
+    </div>
+    }
+    <dialog #confirm aria-labelledby="clear-title" class="confirm">
+      <h3 id="clear-title">{{t('clearPrompt')}}</h3>
+      <button autofocus (click)="confirm.close()">{{t('cancel')}}</button>
+      <button class="primary" (click)="confirm.close();basket.clear()">
+        {{t('clear')}}
+      </button>
+    </dialog>
+  </div>
+</dialog>
