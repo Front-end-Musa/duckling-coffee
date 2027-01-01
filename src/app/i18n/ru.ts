@@ -7,6 +7,7 @@ export const ru = {
   hours: "Часы работы",
   address: "Адрес",
   findUs: "Как нас найти",
+  entranceNote: "Вход со стороны ул. Арнасай",
   rating: "Рейтинг в 2ГИС",
   country: "Казахстан",
   navigation: "Навигация",
