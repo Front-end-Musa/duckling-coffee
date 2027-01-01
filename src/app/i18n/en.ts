@@ -25,6 +25,7 @@ export const en = {
   language: "Language",
   basket: "Basket",
   intro: "Grab a coffee on your way or stay for a cup at one of our tables.",
+  aiEnhanced: "AI-enhanced photo",
   seeMenu: "View menu",
   directions: "Get directions",
   previous: "Previous",

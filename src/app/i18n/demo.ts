@@ -175,10 +175,10 @@ export const demoText = {
     kk: "Утенок coffee кофеханасының интерьері",
     en: "Interior of Утенок coffee",
   },
-  cafeSign: {
-    ru: "Вывеска кофейни Утенок coffee",
-    kk: "Утенок coffee кофеханасының маңдайшасы",
-    en: "Утенок coffee shop sign",
+  cafeWall: {
+    ru: "Деталь стены в кофейне",
+    kk: "Кофехана қабырғасының көрінісі",
+    en: "A detail of the café wall",
   },
   illustrations: {
     ru: "Иллюстрация · демо",

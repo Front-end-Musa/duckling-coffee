@@ -32,9 +32,9 @@ import { Icon } from "../shared/icon";
     >
       <img
         class="brand-image"
-        src="cafe-sign.webp"
-        width="180"
-        height="104"
+        [src]="language.onMenu ? 'logo.svg' : 'logo-light.svg'"
+        width="760"
+        height="220"
         [alt]="shop.name"
       />
     </a>

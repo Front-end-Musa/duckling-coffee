@@ -24,6 +24,7 @@ export const ru = {
   language: "Язык",
   basket: "Корзина",
   intro: "Загляните за кофе по пути или останьтесь за столиком.",
+  aiEnhanced: "Фото улучшено ИИ",
   seeMenu: "Смотреть меню",
   directions: "Как добраться",
   previous: "Назад",

@@ -195,8 +195,11 @@ try {
   }
   for (const file of [
     "404.html",
-    "cafe-sign.webp",
+    "logo.svg",
+    "logo-light.svg",
+    "logo-mark.svg",
     "cafe-interior.webp",
+    "cafe-wall.webp",
     "apple-touch-icon.png",
     "icon-192.png",
     "icon-512.png",
