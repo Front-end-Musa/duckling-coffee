@@ -46,20 +46,48 @@ export const config: ApplicationConfig = {
   template: ` <shop-header (basketRequested)="requested.set(true)" />
     <router-outlet />
     <footer>
-      <div class="wrap foot">
-        <a class="brand" [href]="lang.paths[lang.locale()] + '#top'"
-          ><img width="44" height="44" src="duck.svg" alt="" />{{
-            shop.name
-          }}</a
-        >
-        <a [href]="lang.path() + 'menu'">{{ t("menu") }}</a>
-        @if (phone) {
-          <a [href]="'tel:' + phone">{{ phone }}</a>
-        }
-        @if (chat) {
-          <a [href]="chat">WhatsApp</a>
-        }
-        <small>© {{ year() }} {{ shop.name }}</small>
+      @let locale = lang.locale();
+      <div class="foot">
+        <a class="brand" [href]="lang.path() + '#top'">
+          <img
+            class="brand-image"
+            width="180"
+            height="104"
+            src="cafe-sign.webp"
+            [alt]="shop.name"
+          />
+        </a>
+        <nav [attr.aria-label]="t('mainNav')">
+          <a [href]="lang.path() + '#about'">{{ t("about") }}</a>
+          <a [href]="lang.path() + 'menu'">{{ t("menu") }}</a>
+          <a [href]="lang.path() + '#location'">{{ t("contact") }}</a>
+        </nav>
+        <address>
+          {{ shop.city[locale] }}, {{ shop.street[locale] }}<br />{{
+            shop.complex[locale]
+          }}
+          @if (shop.openingHours) {
+            <br />{{ t("hours") }} · {{ shop.openingHours[locale] }}
+          }
+        </address>
+        <div class="foot-links">
+          <a [href]="shop.instagram" target="_blank" rel="noopener"
+            >Instagram ↗</a
+          >
+          <a class="map" [href]="shop.map" target="_blank" rel="noopener"
+            >2GIS ↗</a
+          >
+          <a [href]="shop.reviews" target="_blank" rel="noopener"
+            >{{ t("readReviews") }} ↗</a
+          >
+          @if (phone) {
+            <a [href]="'tel:' + phone">{{ phone }}</a>
+          }
+          @if (chat) {
+            <a [href]="chat">WhatsApp ↗</a>
+          }
+        </div>
+        <small class="legal">© {{ year() }} {{ shop.name }}</small>
       </div>
     </footer>
     <basket-panel #panel />`,

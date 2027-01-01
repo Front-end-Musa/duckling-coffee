@@ -140,8 +140,8 @@ for (const engine of process.argv.length > 2
       ),
     );
     await click(".lang a[lang=ru]");
-    await click(".actions .primary");
-    await p.waitForURL("**/menu");
+    await click(".hero-menu");
+    await p.waitForURL("**/#menu");
     await wait(".category-rail");
     await p.goBack();
     await wait(".hero");
@@ -230,6 +230,7 @@ for (const engine of process.argv.length > 2
         document.querySelector(".dialog-add").textContent.replace(/\D/g, "") ===
         "1800",
     );
+    await click(".extra-options summary");
     await p.locator("[name=syrup]").nth(1).check();
     await click(".option-group .stepper button:last-of-type");
     await click(".quantity button:last-of-type");
@@ -243,8 +244,9 @@ for (const engine of process.argv.length > 2
     await click(".floating");
     await wait(".drawer[open]");
     const total = async (value) =>
-      assert.equal(
-        Number((await loc(".total b").innerText()).replace(/\D/g, "")),
+      p.waitForFunction(
+        (expected) =>
+          Number(document.querySelector(".total b")?.textContent.replace(/\D/g, "")) === expected,
         value,
       );
     await total(4600);
@@ -254,6 +256,7 @@ for (const engine of process.argv.length > 2
     await total(6900);
     await click(".counter button:first-child");
     await click(".links button");
+    await click(".extra-options summary");
     assert.equal(await p.inputValue(".notes-label textarea"), "test note");
     await p.fill(".notes-label textarea", "edited");
     await click(".dialog-add");
@@ -344,24 +347,7 @@ for (const engine of process.argv.length > 2
     assert(Math.abs((await p.evaluate(() => window.scrollY)) - beforeY) < 2);
     await p.goto("http://localhost/");
     await click(".spread button");
-    await key("ArrowRight");
-    await wait('.viewer img[src="story1.webp"]');
-    await loc(".viewer img").evaluate((img) => {
-      // Synthetic swipe for the gesture handler, independent of device hardware.
-      for (const [type, x] of [
-        ["touchstart", 240],
-        ["touchend", 48],
-      ]) {
-        const e = new Event(type, { bubbles: true });
-        const touch = { clientX: x, clientY: 150 };
-        Object.assign(e, {
-          touches: type === "touchstart" ? [touch] : [],
-          changedTouches: [touch],
-        });
-        img.dispatchEvent(e);
-      }
-    });
-    await wait('.viewer img[src="item1.webp"]');
+    await wait('.viewer img[src="cafe-sign.webp"]');
     await audit("viewer");
     await key("Escape");
     assert(

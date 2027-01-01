@@ -13,6 +13,7 @@ export const en = {
   navigation: "Navigation",
   mainNav: "Main navigation",
   menu: "Menu",
+  moreOptions: "More options",
   featured: "Try something from our menu",
   fullMenu: "Full menu",
   choose: "Choose",

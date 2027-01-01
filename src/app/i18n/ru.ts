@@ -12,6 +12,7 @@ export const ru = {
   navigation: "Навигация",
   mainNav: "Основная навигация",
   menu: "Меню",
+  moreOptions: "Дополнительно",
   featured: "Попробуйте у нас",
   fullMenu: "Всё меню",
   choose: "Выбрать",

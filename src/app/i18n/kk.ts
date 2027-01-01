@@ -13,6 +13,7 @@ export const kk = {
   navigation: "Шарлау",
   mainNav: "Негізгі навигация",
   menu: "Мәзір",
+  moreOptions: "Қосымша опциялар",
   featured: "Дәмін көріңіз",
   fullMenu: "Толық мәзір",
   choose: "Таңдау",

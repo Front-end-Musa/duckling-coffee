@@ -449,3 +449,20 @@ html:has(dialog[open]) {
   overflow: hidden;
   white-space: nowrap;
 }
+.dialog-photo {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.dialog-photo .image-note {
+  z-index: 2;
+}
+@media (max-width: 820px) {
+  .dialog-photo {
+    height: clamp(128px, 25dvh, 256px);
+  }
+  .dialog-photo .dialog-image {
+    height: 100%;
+    min-height: 0;
+  }
+}

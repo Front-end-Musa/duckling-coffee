@@ -3,7 +3,6 @@
   <div class="story">
     <h2>{{t('about')}}</h2>
     <p>{{t('story').replace('{seats}',shop.seats.toString())}}</p>
-    @if(shop.notices){<small>{{shop.notices.illustrations[locale]}}</small>}
   </div>
   @if(photos.length){
   <div class="spread" id="gallery">
@@ -69,7 +68,6 @@
   </dialog>
   }
 </section>
-<shop-menu [featured]="true" />
 @if(reviews.length || rating()){
 <section>
   <div class="wrap split">
