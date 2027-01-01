@@ -89,24 +89,27 @@
 </section>
 }
 <section id="location" class="wrap split">
-  <h2>{{t('findUs')}}</h2>
-  <div>
+  <div class="location-heading">
+    <h2>{{t('findUs')}}</h2>
+  </div>
+  <div class="location-details">
     <address>
       {{shop.city[locale]}}, {{shop.street[locale]}}<br />{{shop.complex[locale]}}
     </address>
     @if(shop.openingHours){
     <p>{{t('hours')}} · {{shop.openingHours[locale]}}</p>
     }
+    <a class="primary directions" [href]="shop.map" target="_blank" rel="noopener">
+      <ui-icon name="pin" />
+      <span>{{t('directions')}} · {{t('mapName')}}</span>
+    </a>
     <div class="contacts" id="reviews">
-      <a [href]="shop.reviews">{{t('readReviews')}} ↗</a>
+      <a [href]="shop.reviews" target="_blank" rel="noopener">{{t('readReviews')}} ↗</a>
       <a [href]="shop.instagram" target="_blank" rel="noopener">Instagram ↗</a>
       @if(phone){<a [href]="'tel:'+phone">{{phone}}</a>} @if(chat){<a
         [href]="chat"
         >WhatsApp ↗</a
       >}
     </div>
-    <a class="primary" [href]="shop.map" target="_blank" rel="noopener"
-      ><ui-icon name="pin" />{{t('directions')}} · 2GIS</a
-    >
   </div>
 </section>
