@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 mkdir -p public/responsive
-for file in public/{hero,story0,story1,item0,item1,item2,item3}.webp; do
+for file in public/{cafe-interior,story0,story1,item0,item1,item2,item3}.webp; do
   name=$(basename "$file" .webp)
   width=$(magick identify -format '%w' "$file")
   for size in 320 480 768 "$width"; do

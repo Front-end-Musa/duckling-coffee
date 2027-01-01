@@ -25,6 +25,7 @@ export const kk = {
   language: "Тіл",
   basket: "Себет",
   intro: "Кофені жолға алыңыз немесе бізде отырып ішіңіз.",
+  aiEnhanced: "AI көмегімен өңделген фото",
   seeMenu: "Мәзірді көру",
   directions: "Қалай жетуге болады",
   previous: "Артқа",

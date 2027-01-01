@@ -16,10 +16,10 @@ footer {
 }
 .foot .brand-image {
   display: block;
-  width: 190px;
-  height: 92px;
-  object-fit: cover;
-  object-position: center;
+  width: 220px;
+  height: 64px;
+  object-fit: contain;
+  object-position: left center;
 }
 .foot nav {
   display: flex;

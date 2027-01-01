@@ -347,7 +347,7 @@ for (const engine of process.argv.length > 2
     assert(Math.abs((await p.evaluate(() => window.scrollY)) - beforeY) < 2);
     await p.goto("http://localhost/");
     await click(".spread button");
-    await wait('.viewer img[src="cafe-sign.webp"]');
+    await wait('.viewer img[src="cafe-wall.webp"]');
     await audit("viewer");
     await key("Escape");
     assert(

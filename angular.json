@@ -41,11 +41,23 @@
                   "input": "public"
                 },
                 {
-                  "glob": "cafe-sign.webp",
+                  "glob": "logo.svg",
+                  "input": "public"
+                },
+                {
+                  "glob": "logo-light.svg",
+                  "input": "public"
+                },
+                {
+                  "glob": "logo-mark.svg",
                   "input": "public"
                 },
                 {
                   "glob": "cafe-interior.webp",
+                  "input": "public"
+                },
+                {
+                  "glob": "cafe-wall.webp",
                   "input": "public"
                 },
                 {

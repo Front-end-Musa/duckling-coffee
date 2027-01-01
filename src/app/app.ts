@@ -51,9 +51,9 @@ export const config: ApplicationConfig = {
         <a class="brand" [href]="lang.path() + '#top'">
           <img
             class="brand-image"
-            width="180"
-            height="104"
-            src="cafe-sign.webp"
+            width="760"
+            height="220"
+            src="logo-light.svg"
             [alt]="shop.name"
           />
         </a>

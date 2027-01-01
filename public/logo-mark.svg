@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-labelledby="title">
+  <title id="title">Утёнок coffee — чашка кофе</title>
+  <circle cx="110" cy="110" r="78" fill="none" stroke="#ffca05" stroke-width="8"/>
+  <path d="M74 105h52v31a18 18 0 0 1-18 18H92a18 18 0 0 1-18-18z" fill="none" stroke="#282620" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M126 114h9a13 13 0 0 1 0 26h-9M88 91c-5-8 7-10 2-18M108 91c-5-8 7-10 2-18" fill="none" stroke="#282620" stroke-width="6" stroke-linecap="round"/>
+</svg>
