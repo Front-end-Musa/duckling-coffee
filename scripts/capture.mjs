@@ -39,12 +39,13 @@ try {
         console.log(await b.innerText(), await p.locator(".menu-card").count());
       }
       await click(".category-pill");
-    } else await click(".actions .primary");
+    } else await click(".hero-menu");
     await p.waitForSelector(".menu-card");
     await shot("menu");
     await click(".menu-detail");
     await p.locator("[name=size]").last().check();
     await p.locator("[name=milk]").last().check();
+    await click(".extra-options summary");
     await shot("config");
     await click(".dialog-add");
     await p

@@ -1,4 +1,3 @@
-import { Menu } from "../menu/menu";
 import { PhotoSet } from "../shared/photo-set";
 import {
   ChangeDetectionStrategy,
@@ -12,7 +11,7 @@ import { Icon } from "../shared/icon";
 
 @Component({
   selector: "shop-visit",
-  imports: [PhotoSet, Icon, Menu],
+  imports: [PhotoSet, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./visit.html",
   styleUrl: "./visit.css",

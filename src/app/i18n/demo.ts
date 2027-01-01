@@ -170,25 +170,20 @@ export const demoText = {
     kk: "Глютен",
     en: "Gluten",
   },
-  duckCup: {
-    ru: "Кофе в жёлтом стакане с утёнком",
-    kk: "Үйрек балапаны бейнеленген сары стақандағы кофе",
-    en: "Coffee in a yellow cup with a duckling",
+  cafeInterior: {
+    ru: "Интерьер кофейни Утенок coffee",
+    kk: "Утенок coffee кофеханасының интерьері",
+    en: "Interior of Утенок coffee",
   },
-  pour: {
-    ru: "Эспрессо льётся в жёлтую чашку",
-    kk: "Сары кесеге құйылып жатқан эспрессо",
-    en: "Espresso pouring into a yellow cup",
-  },
-  pastry: {
-    ru: "Круассаны на противне",
-    kk: "Табадағы круассандар",
-    en: "Croissants on a baking tray",
+  cafeSign: {
+    ru: "Вывеска кофейни Утенок coffee",
+    kk: "Утенок coffee кофеханасының маңдайшасы",
+    en: "Утенок coffee shop sign",
   },
   illustrations: {
-    ru: "Иллюстрации для демоверсии",
-    kk: "Демо нұсқаға арналған суреттер",
-    en: "Illustrative images for the demo",
+    ru: "Иллюстрация · демо",
+    kk: "Демо суреті",
+    en: "Demo image",
   },
   demoMenu: {
     ru: "Демо-меню · цены и состав не подтверждены",

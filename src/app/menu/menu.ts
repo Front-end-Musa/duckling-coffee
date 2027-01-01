@@ -113,6 +113,11 @@ import { configureProduct } from "../core/menu-configuration";
                   @if (!product.available) {
                     <span class="availability">{{ t("soldOut") }}</span>
                   }
+                  @if (notices) {
+                    <span class="image-note">{{
+                      notices.illustrations[lang.locale()]
+                    }}</span>
+                  }
                 </span>
                 <span class="product-copy"
                   ><strong>{{ product.name[lang.locale()] }}</strong
@@ -172,7 +177,6 @@ import { configureProduct } from "../core/menu-configuration";
         </div>
       } @else {
         <div class="menu-empty">
-          <img src="duck.svg" alt="" width="54" height="54" />
           <p>
             {{ t("noProducts") }}
           </p>
@@ -218,13 +222,20 @@ import { configureProduct } from "../core/menu-configuration";
       </button>
       @if (selected(); as product) {
         <div class="custom-layout">
-          <img
-            class="dialog-image"
-            [src]="product.image"
-            [alt]="product.name[lang.locale()]"
-            width="640"
-            height="560"
-          />
+          <div class="dialog-photo">
+            <img
+              class="dialog-image"
+              [src]="product.image"
+              [alt]="product.name[lang.locale()]"
+              width="640"
+              height="560"
+            />
+            @if (notices) {
+              <span class="image-note">{{
+                notices.illustrations[lang.locale()]
+              }}</span>
+            }
+          </div>
           <div class="custom-content">
             <h2 id="product-title">
               {{ product.name[lang.locale()] }}
@@ -289,73 +300,81 @@ import { configureProduct } from "../core/menu-configuration";
                 </div>
               </fieldset>
             }
-            @if (product.customization?.syrup; as syrup) {
-              <fieldset class="option-group">
-                <legend>{{ syrup.label[lang.locale()] }}</legend>
-                <div class="choice-grid">
-                  @if (!syrup.required) {
-                    <label class="choice" [class.chosen]="!syrupId()"
-                      ><input
-                        type="radio"
-                        name="syrup"
-                        [checked]="!syrupId()"
-                        (change)="syrupId.set(undefined)"
-                      />{{ t("noSyrup") }}</label
+            <details class="extra-options">
+              <summary>{{ t("moreOptions") }}</summary>
+              @if (product.customization?.syrup; as syrup) {
+                <fieldset class="option-group">
+                  <legend>{{ syrup.label[lang.locale()] }}</legend>
+                  <div class="choice-grid">
+                    @if (!syrup.required) {
+                      <label class="choice" [class.chosen]="!syrupId()">
+                        <input
+                          type="radio"
+                          name="syrup"
+                          [checked]="!syrupId()"
+                          (change)="syrupId.set(undefined)"
+                        />
+                        {{ t("noSyrup") }}
+                      </label>
+                    }
+                    @for (option of syrup.options; track option.id) {
+                      <label
+                        class="choice"
+                        [class.chosen]="syrupId() === option.id"
+                      >
+                        <input
+                          type="radio"
+                          name="syrup"
+                          [value]="option.id"
+                          [checked]="syrupId() === option.id"
+                          (change)="syrupId.set(option.id)"
+                        />
+                        <span>{{ option.name[lang.locale()] }}</span>
+                        @if (option.priceKzt) {
+                          <b>+{{ lang.money(option.priceKzt) }}</b>
+                        }
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
+              @if (product.customization?.espressoShots; as shots) {
+                <fieldset class="option-group">
+                  <legend>{{ shots.label[lang.locale()] }}</legend>
+                  <div class="stepper">
+                    <button
+                      [disabled]="shotCount() === 0"
+                      (click)="shotCount.update((n) => n - 1)"
+                      [attr.aria-label]="t('lessShot')"
                     >
-                  }
-                  @for (option of syrup.options; track option.id) {
-                    <label
-                      class="choice"
-                      [class.chosen]="syrupId() === option.id"
-                      ><input
-                        type="radio"
-                        name="syrup"
-                        [value]="option.id"
-                        [checked]="syrupId() === option.id"
-                        (change)="syrupId.set(option.id)"
-                      /><span>{{ option.name[lang.locale()] }}</span>
-                      @if (option.priceKzt) {
-                        <b>+{{ lang.money(option.priceKzt) }}</b>
-                      }
-                    </label>
-                  }
-                </div>
-              </fieldset>
-            }
-            @if (product.customization?.espressoShots; as shots) {
-              <fieldset class="option-group">
-                <legend>{{ shots.label[lang.locale()] }}</legend>
-                <div class="stepper">
-                  <button
-                    [disabled]="shotCount() === 0"
-                    (click)="shotCount.update((n) => n - 1)"
-                    [attr.aria-label]="t('lessShot')"
-                  >
-                    −</button
-                  ><span>{{ shotCount() }}</span
-                  ><button
-                    [disabled]="shotCount() >= shots.max"
-                    (click)="shotCount.update((n) => n + 1)"
-                    [attr.aria-label]="t('moreShot')"
-                  >
-                    +</button
-                  ><small
-                    >+{{ lang.money(shots.priceEachKzt) }} /
-                    {{ t("shot") }}</small
-                  >
-                </div>
-              </fieldset>
-            }
-            <label class="notes-label"
-              >{{ t("itemNotes")
-              }}<textarea
-                rows="2"
-                maxlength="160"
-                [value]="notes()"
-                (input)="notes.set($any($event.target).value)"
-                [placeholder]="t('example')"
-              ></textarea>
-            </label>
+                      −
+                    </button>
+                    <span>{{ shotCount() }}</span>
+                    <button
+                      [disabled]="shotCount() >= shots.max"
+                      (click)="shotCount.update((n) => n + 1)"
+                      [attr.aria-label]="t('moreShot')"
+                    >
+                      +
+                    </button>
+                    <small
+                      >+{{ lang.money(shots.priceEachKzt) }} /
+                      {{ t("shot") }}</small
+                    >
+                  </div>
+                </fieldset>
+              }
+              <label class="notes-label"
+                >{{ t("itemNotes") }}
+                <textarea
+                  rows="2"
+                  maxlength="160"
+                  [value]="notes()"
+                  (input)="notes.set($any($event.target).value)"
+                  [placeholder]="t('example')"
+                ></textarea>
+              </label>
+            </details>
             @if (saveError()) {
               <p role="alert">
                 {{

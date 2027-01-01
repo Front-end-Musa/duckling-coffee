@@ -18,6 +18,7 @@ import { Icon } from "../shared/icon";
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./header.css",
   host: {
+    "[class.over-hero]": "!language.onMenu",
     "(window:hashchange)": "updateFragment()",
     "(keydown.escape)": "dismiss()",
     "(focusout)": "handleFocus($event)",
@@ -29,9 +30,13 @@ import { Icon } from "../shared/icon";
       [href]="language.paths[language.locale()] + '#top'"
       (click)="open.set(false)"
     >
-      <img src="duck.svg" width="44" height="44" alt="" /><span
-        >{{ shop.wordmark[0] }} <i>{{ shop.wordmark[1] }}</i></span
-      >
+      <img
+        class="brand-image"
+        src="cafe-sign.webp"
+        width="180"
+        height="104"
+        [alt]="shop.name"
+      />
     </a>
     <button
       #trigger

@@ -41,7 +41,11 @@
                   "input": "public"
                 },
                 {
-                  "glob": "duck.svg",
+                  "glob": "cafe-sign.webp",
+                  "input": "public"
+                },
+                {
+                  "glob": "cafe-interior.webp",
                   "input": "public"
                 },
                 {

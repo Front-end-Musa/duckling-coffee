@@ -76,9 +76,9 @@ test("blocks demo products and fractional prices", () => {
 });
 test("rejects unlisted, missing and unsafe images", () => {
   for (const src of [
-    "hero.webp",
-    "../public/hero.webp",
-    "photos/../hero.webp",
+    "cafe-interior.webp",
+    "../public/cafe-interior.webp",
+    "photos/../cafe-interior.webp",
     "photos/missing-image.webp",
   ]) {
     assert.throws(() =>

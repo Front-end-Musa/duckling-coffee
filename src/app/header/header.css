@@ -59,6 +59,14 @@ nav [aria-current],
 .compact-language {
   display: none;
 }
+.brand .brand-image {
+  display: block;
+  width: 176px;
+  height: 54px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+}
 @media (max-width: 960px) {
   header {
     gap: 8px;
@@ -114,9 +122,9 @@ nav [aria-current],
     font-size: 19px;
     gap: 4px;
   }
-  .brand img {
-    width: 36px;
-    height: 36px;
+  .brand .brand-image {
+    width: 132px;
+    height: 44px;
   }
   .cart span {
     position: absolute;
@@ -135,13 +143,42 @@ nav [aria-current],
   .brand {
     font-size: 16px;
   }
-  .brand img {
-    width: 28px;
+  .brand .brand-image {
+    width: 112px;
+    height: 40px;
   }
   .cart {
     padding: 0 6px;
   }
   .compact-language {
     width: 46px;
+  }
+}
+:host(.over-hero) {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  color: #fff;
+  background: transparent;
+  border: 0;
+}
+:host(.over-hero) .brand i,
+:host(.over-hero) .lang a[aria-current="page"] {
+  color: #ffcf37;
+}
+:host(.over-hero) nav a,
+:host(.over-hero) .lang a {
+  color: #fff;
+}
+:host(.over-hero) .cart {
+  background: #fff;
+  color: var(--ink);
+}
+:host(.over-hero) .mobile {
+  color: #fff;
+}
+@media (max-width: 960px) {
+  :host(.over-hero) nav.open {
+    background: var(--ink);
   }
 }
