@@ -4,6 +4,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  input,
+  afterNextRender,
   inject,
   signal,
   viewChild,
@@ -25,6 +27,8 @@ import { configureProduct } from "../core/menu-configuration";
 @Component({
   selector: "shop-menu",
   imports: [PhotoSet],
+  styleUrl: "./menu.css",
+  host: { "[attr.role]": "featured()? null : 'main'" },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <section
       id="menu"
@@ -33,7 +37,11 @@ import { configureProduct } from "../core/menu-configuration";
     >
       <div class="menu-heading">
         <div>
-          <h2 id="menu-title">{{ t("menu") }}</h2>
+          @if (featured()) {
+            <h2 id="menu-title">{{ t("featured") }}</h2>
+          } @else {
+            <h1 id="menu-title">{{ t("menu") }}</h1>
+          }
         </div>
         @if (notices) {
           <p class="demo-note" role="note">
@@ -41,32 +49,34 @@ import { configureProduct } from "../core/menu-configuration";
           </p>
         }
       </div>
-      <div
-        class="category-rail"
-        role="group"
-        [attr.aria-label]="t('categories')"
-      >
-        <button
-          class="category-pill"
-          [class.active]="selectedCategory() === null"
-          [attr.aria-pressed]="selectedCategory() === null"
-          (click)="selectedCategory.set(null)"
+      @if (!featured() && categories().length > 1) {
+        <div
+          class="category-rail"
+          role="group"
+          [attr.aria-label]="t('categories')"
         >
-          {{ t("all") }}
-        </button>
-        @for (category of categories(); track category.id) {
           <button
             class="category-pill"
-            [class.active]="selectedCategory() === category.id"
-            [attr.aria-pressed]="selectedCategory() === category.id"
-            (click)="selectedCategory.set(category.id)"
+            [class.active]="selectedCategory() === null"
+            [attr.aria-pressed]="selectedCategory() === null"
+            (click)="filter(null, $event)"
           >
-            {{ category.name[lang.locale()] }}
+            {{ t("all") }}
           </button>
-        }
-      </div>
+          @for (category of categories(); track category.id) {
+            <button
+              class="category-pill"
+              [class.active]="selectedCategory() === category.id"
+              [attr.aria-pressed]="selectedCategory() === category.id"
+              (click)="filter(category.id, $event)"
+            >
+              {{ category.name[lang.locale()] }}
+            </button>
+          }
+        </div>
+      }
       @if (visible().length) {
-        <div class="menu-grid" aria-live="polite">
+        <div class="menu-grid">
           @for (product of visible(); track product.id) {
             <article class="menu-card" [class.unavailable]="!product.available">
               <button
@@ -79,16 +89,26 @@ import { configureProduct } from "../core/menu-configuration";
                     <source
                       type="image/avif"
                       [attr.srcset]="product.image | photoSet: 'avif'"
-                      sizes="(max-width: 900px) 44vw, (max-width: 1422px) 21vw, 305px" />
+                      [attr.sizes]="
+                        featured()
+                          ? '(max-width:760px) 38vw, (max-width:1422px) 30vw, 410px'
+                          : '(max-width:760px) 38vw, (max-width:1100px) 44vw, (max-width:1422px) 21vw, 305px'
+                      " />
                     <img
-                      sizes="(max-width: 900px) 44vw, (max-width: 1422px) 21vw, 305px"
+                      [attr.sizes]="
+                        featured()
+                          ? '(max-width:760px) 38vw, (max-width:1422px) 30vw, 410px'
+                          : '(max-width:760px) 38vw, (max-width:1100px) 44vw, (max-width:1422px) 21vw, 305px'
+                      "
                       [attr.srcset]="product.image | photoSet: 'webp'"
                       [src]="product.image"
                       alt=""
                       decoding="async"
                       width="640"
                       height="560"
-                      loading="lazy"
+                      [attr.loading]="
+                        featured() || $index > 3 ? 'lazy' : 'eager'
+                      "
                   /></picture>
                   @if (!product.available) {
                     <span class="availability">{{ t("soldOut") }}</span>
@@ -102,25 +122,50 @@ import { configureProduct } from "../core/menu-configuration";
                 >
               </button>
               <div class="product-buy">
-                <span class="product-price">{{
-                  lang.money(product.sizes[0].priceKzt)
-                }}</span
-                ><span class="product-size">{{
-                  product.sizes[0].label[lang.locale()]
-                }}</span>
-                <button
-                  class="quick-add"
-                  [class.added]="added()?.id === product.id"
-                  [disabled]="!product.available"
-                  [attr.aria-label]="
-                    t('add') + ' ' + product.name[lang.locale()]
-                  "
-                  (click)="quickAdd(product)"
-                >
-                  <span aria-hidden="true">{{
-                    added()?.id === product.id ? "✓" : "+"
+                @let name = product.name[lang.locale()];
+                @let line = simpleLines().get(product.id);
+                <div class="price">
+                  <strong class="product-price">{{ price(product) }}</strong>
+                  <span class="product-size">{{
+                    product.sizes[0].label[lang.locale()]
                   }}</span>
-                </button>
+                </div>
+                @if (configurable(product)) {
+                  <button
+                    class="quick-add"
+                    [disabled]="!product.available"
+                    [attr.aria-label]="t('choose') + ' ' + name"
+                    (click)="open(product)"
+                  >
+                    {{ t("choose") }}
+                  </button>
+                } @else if (line) {
+                  <div class="stepper">
+                    <button
+                      [attr.aria-label]="t('minus') + ' ' + name"
+                      (click)="adjust(line.key, -1, $event)"
+                    >
+                      −
+                    </button>
+                    <span>{{ line.configuration.quantity }}</span>
+                    <button
+                      [attr.aria-label]="t('plus') + ' ' + name"
+                      [disabled]="line.configuration.quantity >= 99"
+                      (click)="adjust(line.key, 1, $event)"
+                    >
+                      +
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    class="quick-add"
+                    [disabled]="!product.available"
+                    [attr.aria-label]="t('add') + ' ' + name"
+                    (click)="quickAdd(product, $event)"
+                  >
+                    {{ t("add") }}
+                  </button>
+                }
               </div>
             </article>
           }
@@ -133,7 +178,16 @@ import { configureProduct } from "../core/menu-configuration";
           </p>
         </div>
       }
+      @if (featured()) {
+        <a class="primary more" [href]="lang.path() + 'menu'"
+          >{{ t("fullMenu") }} →</a
+        >
+      }
     </section>
+    <div class="visually-hidden" role="status">
+      {{ t("basket") }} · {{ basket.count() }} ·
+      {{ lang.money(basket.total()) }}
+    </div>
     <div role="status" aria-atomic="true" class="add-feedback">
       @if (added(); as item) {
         <span
@@ -146,7 +200,12 @@ import { configureProduct } from "../core/menu-configuration";
       #productDialog
       class="product-dialog"
       aria-labelledby="product-title"
-      (click)="$event.target === productDialog ? productDialog.close() : null"
+      (pointerdown)="rememberBackdrop($event)"
+      (click)="
+        backdrop && $event.target === productDialog
+          ? productDialog.close()
+          : null
+      "
       (close)="closed()"
     >
       <button
@@ -167,32 +226,36 @@ import { configureProduct } from "../core/menu-configuration";
             height="560"
           />
           <div class="custom-content">
-            @if (notices) {
-              <p class="dialog-demo">
-                {{ notices.demoItem[lang.locale()] }}
-              </p>
-            }
             <h2 id="product-title">
               {{ product.name[lang.locale()] }}
             </h2>
             <p>{{ product.description[lang.locale()] }}</p>
-            <fieldset class="option-group">
-              <legend>{{ t("size") }}</legend>
-              <div class="choice-grid">
-                @for (size of product.sizes; track size.id) {
-                  <label class="choice" [class.chosen]="sizeId() === size.id"
-                    ><input
-                      type="radio"
-                      name="size"
-                      [value]="size.id"
-                      [checked]="sizeId() === size.id"
-                      (change)="sizeId.set(size.id)"
-                    /><span>{{ size.label[lang.locale()] }}</span
-                    ><b>{{ lang.money(size.priceKzt) }}</b></label
-                  >
-                }
-              </div>
-            </fieldset>
+            @if (notices) {
+              <small class="demo-note">{{
+                notices.demoPrices[lang.locale()]
+              }}</small>
+            }
+            @if (product.sizes.length > 1) {
+              <fieldset class="option-group">
+                <legend>{{ t("size") }}</legend>
+                <div class="choice-grid">
+                  @for (size of product.sizes; track size.id) {
+                    <label class="choice" [class.chosen]="sizeId() === size.id"
+                      ><input
+                        type="radio"
+                        name="size"
+                        [value]="size.id"
+                        [checked]="sizeId() === size.id"
+                        (change)="sizeId.set(size.id)"
+                      /><span>{{ size.label[lang.locale()] }}</span
+                      ><b>{{ lang.money(size.priceKzt) }}</b></label
+                    >
+                  }
+                </div>
+              </fieldset>
+            } @else {
+              <p>{{ product.sizes[0].label[lang.locale()] }}</p>
+            }
             @if (product.customization?.milk; as milk) {
               <fieldset class="option-group">
                 <legend>{{ milk.label[lang.locale()] }}</legend>
@@ -217,9 +280,11 @@ import { configureProduct } from "../core/menu-configuration";
                         [value]="option.id"
                         [checked]="milkId() === option.id"
                         (change)="milkId.set(option.id)"
-                      /><span>{{ option.name[lang.locale()] }}</span
-                      ><b>+{{ lang.money(option.priceKzt) }}</b></label
-                    >
+                      /><span>{{ option.name[lang.locale()] }}</span>
+                      @if (option.priceKzt) {
+                        <b>+{{ lang.money(option.priceKzt) }}</b>
+                      }
+                    </label>
                   }
                 </div>
               </fieldset>
@@ -248,9 +313,11 @@ import { configureProduct } from "../core/menu-configuration";
                         [value]="option.id"
                         [checked]="syrupId() === option.id"
                         (change)="syrupId.set(option.id)"
-                      /><span>{{ option.name[lang.locale()] }}</span
-                      ><b>+{{ lang.money(option.priceKzt) }}</b></label
-                    >
+                      /><span>{{ option.name[lang.locale()] }}</span>
+                      @if (option.priceKzt) {
+                        <b>+{{ lang.money(option.priceKzt) }}</b>
+                      }
+                    </label>
                   }
                 </div>
               </fieldset>
@@ -328,6 +395,12 @@ import { configureProduct } from "../core/menu-configuration";
     </dialog>`,
 })
 export class Menu {
+  featured = input(false);
+  backdrop = false;
+  // Returning false from a pointerdown binding cancels native tap activation in WebKit.
+  rememberBackdrop(event: PointerEvent): void {
+    this.backdrop = event.target === event.currentTarget;
+  }
   lang = inject(Language);
   t = this.lang.text;
   basket = inject(Basket);
@@ -348,16 +421,30 @@ export class Menu {
   private closeButton =
     viewChild.required<ElementRef<HTMLButtonElement>>("closeButton");
   categories = computed(() =>
-    [...this.repository.catalog.categories].sort((a, b) => a.order - b.order),
-  );
-  visible = computed(() =>
-    this.repository.catalog.products
-      .filter(
-        (p) =>
-          this.selectedCategory() === null ||
-          p.categoryId === this.selectedCategory(),
+    this.repository.catalog.categories
+      .filter((category) =>
+        this.repository.catalog.products.some(
+          (p) => p.available && p.categoryId === category.id,
+        ),
       )
       .sort((a, b) => a.order - b.order),
+  );
+  visible = computed(() =>
+    this.featured()
+      ? this.repository.catalog.products
+          .filter((p) => p.available)
+          .sort(
+            (a, b) =>
+              Number(b.featured) - Number(a.featured) || a.order - b.order,
+          )
+          .slice(0, 3)
+      : this.repository.catalog.products
+          .filter(
+            (p) =>
+              this.selectedCategory() === null ||
+              p.categoryId === this.selectedCategory(),
+          )
+          .sort((a, b) => a.order - b.order),
   );
   configuration = computed<ProductConfiguration | null>(() => {
     const p = this.selected();
@@ -383,29 +470,112 @@ export class Menu {
     const result = this.result();
     return result?.valid ? result.item.unitPriceKzt * this.quantity() : 0;
   });
-  readonly added = signal<
-    (Pick<MenuProduct, "id" | "name"> & { quantity: number }) | null
-  >(null);
+  readonly added = this.basket.recentAddition;
   private feedbackTimer?: ReturnType<typeof setTimeout>;
   private confirmAdd(product: MenuProduct, quantity: number) {
     clearTimeout(this.feedbackTimer);
-    const previous = this.added();
-    const recentQuantity = previous?.id === product.id ? previous.quantity : 0;
+
     this.added.set({
-      id: product.id,
       name: product.name,
-      quantity: quantity + recentQuantity,
+      quantity,
     });
     this.feedbackTimer = setTimeout(() => this.added.set(null), 1800);
   }
+  simpleLines = computed(
+    () =>
+      new Map(
+        this.basket
+          .lines()
+          .filter(
+            (line) =>
+              !line.configuration.notes && !this.configurable(line.product),
+          )
+          .map((line) => [line.product.id, line]),
+      ),
+  );
+  configurable(p: MenuProduct) {
+    return (
+      p.sizes.length > 1 ||
+      !!(
+        p.customization?.milk ||
+        p.customization?.syrup ||
+        p.customization?.espressoShots
+      )
+    );
+  }
+  price(p: MenuProduct) {
+    const base = Math.min(...p.sizes.map((s) => s.priceKzt));
+    const options = p.customization;
+    const groups = [options?.milk, options?.syrup];
+    const minimum =
+      base +
+      groups.reduce(
+        (sum, g) =>
+          sum +
+          (g?.required ? Math.min(...g.options.map((o) => o.priceKzt)) : 0),
+        0,
+      );
+    const varies =
+      p.sizes.some((s) => s.priceKzt !== base) ||
+      !!options?.espressoShots?.priceEachKzt ||
+      groups.some((g) =>
+        g?.options.some(
+          (o) => o.priceKzt !== (g.required ? g.options[0].priceKzt : 0),
+        ),
+      );
+    const amount = this.lang.money(minimum);
+    if (!varies) return amount;
+    return this.lang.locale() === "kk"
+      ? amount + " " + this.t("from")
+      : this.t("from") + " " + amount;
+  }
+  filter(id: MenuCategoryId | null, event: Event) {
+    this.selectedCategory.set(id);
+    const button = event.currentTarget as HTMLElement;
+    const rail = button.parentElement!;
+    rail.scrollLeft =
+      button.offsetLeft - (rail.clientWidth - button.clientWidth) / 2;
+    history.replaceState({ ...history.state, category: id }, "");
+  }
+  adjust(key: string, delta: number, event: Event) {
+    this.added.set(null);
+    this.basket.change(key, delta);
+    this.keepFocus(event);
+  }
+  private keepFocus(event: Event) {
+    const button = event.currentTarget as HTMLElement;
+    const parent = button.closest(".product-buy");
+    if (button.matches(":focus-visible"))
+      requestAnimationFrame(() => {
+        if (!button.isConnected)
+          parent
+            ?.querySelector<HTMLElement>("button:last-child")
+            ?.focus({ preventScroll: true });
+      });
+  }
   constructor() {
+    afterNextRender(() => {
+      if (!this.featured()) {
+        this.selectedCategory.set(
+          this.categories().find((c) => c.id === history.state?.category)?.id ??
+            null,
+        );
+        requestAnimationFrame(() => {
+          const rail = document.querySelector<HTMLElement>(".category-rail");
+          if (rail)
+            rail.scrollLeft =
+              rail.querySelector<HTMLElement>(".active")?.offsetLeft ?? 0;
+        });
+      }
+    });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.feedbackTimer));
     this.basket.editRequested
       .pipe(takeUntilDestroyed())
       .subscribe((line) => this.open(line.product, line.key));
   }
   saveError = signal(false);
-  quickAdd(product: MenuProduct) {
+  quickAdd(product: MenuProduct, event: Event) {
+    this.keepFocus(event);
     const result = configureProduct(product, {
       productId: product.id,
       sizeId: product.sizes[0].id,
@@ -433,12 +603,14 @@ export class Menu {
     this.quantity.set(c?.quantity ?? 1);
     this.notes.set(c?.notes ?? "");
     this.dialog().nativeElement.showModal();
-    this.dialog().nativeElement.querySelector(".custom-layout")?.scrollTo(0, 0);
+    this.dialog()
+      .nativeElement.querySelectorAll(".custom-layout,.custom-content")
+      .forEach((el) => el.scrollTo(0, 0));
     queueMicrotask(() => this.closeButton().nativeElement.focus());
   }
   save(product: MenuProduct, dialog: HTMLDialogElement) {
     const result = this.result();
-    if (!result?.valid) return;
+    if (!dialog.open || !result?.valid) return;
     const key = this.editingKey();
     if (
       !(key ? this.basket.edit(key, result.item) : this.basket.add(result.item))
@@ -450,6 +622,7 @@ export class Menu {
     if (!key) this.confirmAdd(product, this.quantity());
   }
   closed() {
+    if (this.dialog().nativeElement.open) return;
     this.editingKey.set(null);
     const trigger = this.returnFocus();
     if (trigger?.isConnected) trigger.focus({ preventScroll: true });

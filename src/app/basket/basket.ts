@@ -3,6 +3,7 @@ import { Subject } from "rxjs";
 import { choices, itemText } from "../preorder/message";
 import { Language } from "../core/shop";
 import type {
+  MenuProduct,
   ConfiguredMenuItem,
   ProductConfiguration,
 } from "../core/menu.models";
@@ -31,6 +32,10 @@ export class Basket {
   private state = signal<ReadonlyMap<string, ConfiguredMenuItem>>(new Map());
   private storage?: Store;
   private session?: Store;
+  readonly recentAddition = signal<{
+    name: MenuProduct["name"];
+    quantity: number;
+  } | null>(null);
   readonly editRequested = new Subject<BasketLine>();
   readonly notice = signal<"changed" | "storage" | "limit" | null>(null);
   readonly lines = computed(() =>
@@ -163,6 +168,13 @@ export class Basket {
     this.commit(new Map());
   }
 
+  resume() {
+    if (!this.storage || this.notice() === "storage") return;
+    const storage = this.storage;
+    this.storage = undefined;
+    this.state.set(new Map());
+    this.restore(storage, this.session);
+  }
   restore(storage: Store, session?: Store) {
     if (this.storage) return;
     this.storage = storage;

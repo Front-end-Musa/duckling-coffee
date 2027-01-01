@@ -247,3 +247,20 @@ it("persists edits, decrements and removals without duplicating a restored baske
   next.clear();
   assert.equal(session.getItem(basketKey), null);
 });
+
+it("replaces a cached page's basket on return, including a cleared basket", () => {
+  const storage = new Memory(),
+    session = new Memory();
+  const home = create(),
+    menu = create();
+  home.restore(storage, session);
+  home.add(drink());
+  menu.restore(storage, session);
+  menu.add(drink({ notes: "warm" }));
+  home.resume();
+  assert.equal(home.count(), 2);
+  assert.equal(home.lines()[1].configuration.notes, "warm");
+  menu.clear();
+  home.resume();
+  assert.equal(home.count(), 0);
+});

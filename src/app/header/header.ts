@@ -4,10 +4,11 @@ import {
   ElementRef,
   inject,
   output,
+  afterNextRender,
   signal,
   viewChild,
 } from "@angular/core";
-import { Language, shop, photos } from "../core/shop";
+import { Language, shop } from "../core/shop";
 import { Basket } from "../basket/basket";
 import { Icon } from "../shared/icon";
 
@@ -17,6 +18,7 @@ import { Icon } from "../shared/icon";
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: "./header.css",
   host: {
+    "(window:hashchange)": "updateFragment()",
     "(keydown.escape)": "dismiss()",
     "(focusout)": "handleFocus($event)",
     "(document:click)": "handleOutside($event)",
@@ -39,7 +41,11 @@ import { Icon } from "../shared/icon";
       [attr.aria-label]="t('navigation')"
       (click)="open.set(!open())"
     >
-      <ui-icon name="menu" />
+      @if (open()) {
+        ×
+      } @else {
+        <ui-icon name="menu" />
+      }
     </button>
     <nav
       id="main-nav"
@@ -47,26 +53,26 @@ import { Icon } from "../shared/icon";
       [attr.aria-label]="t('mainNav')"
       (click)="open.set(false)"
     >
-      <a [href]="language.paths[language.locale()] + '#menu'">{{ t("menu") }}</a
-      ><a [href]="language.paths[language.locale()] + '#about'">{{
-        t("about")
-      }}</a>
-      @if (hasGallery) {
-        <a [href]="language.paths[language.locale()] + '#gallery'">{{
-          t("gallery")
-        }}</a>
-      }
-      <a [href]="language.paths[language.locale()] + '#reviews'">{{
-        t("reviews")
-      }}</a
-      ><a [href]="language.paths[language.locale()] + '#location'">{{
-        t("contact")
-      }}</a>
+      <a
+        [href]="language.path() + 'menu'"
+        [attr.aria-current]="language.onMenu ? 'page' : null"
+        >{{ t("menu") }}</a
+      >
+      <a
+        [href]="language.path() + '#about'"
+        [attr.aria-current]="fragment() === '#about' ? 'location' : null"
+        >{{ t("about") }}</a
+      >
+      <a
+        [href]="language.path() + '#location'"
+        [attr.aria-current]="fragment() === '#location' ? 'location' : null"
+        >{{ t("contact") }}</a
+      >
     </nav>
     <div class="lang" role="group" [attr.aria-label]="t('language')">
       @for (option of language.options; track option.code) {
         <a
-          [href]="language.paths[option.code]"
+          [href]="language.url(option.code)"
           [attr.hreflang]="option.code"
           [attr.lang]="option.code"
           [attr.aria-label]="option.label + ' · ' + option.name"
@@ -97,10 +103,7 @@ import { Icon } from "../shared/icon";
         </option>
       }
     </select>
-    <button
-      class="cart"
-      (click)="open.set(false); basketRequested.emit()"
-    >
+    <button class="cart" (click)="open.set(false); basketRequested.emit()">
       <ui-icon name="bag" /><span>{{ t("basket") }}</span>
       @for (count of [basket.count()]; track count) {
         <b class="basket-count">{{ count }}</b>
@@ -110,7 +113,13 @@ import { Icon } from "../shared/icon";
 })
 export class Header {
   shop = shop;
-  hasGallery = photos.length > 0;
+  fragment = signal("");
+  constructor() {
+    afterNextRender(() => this.updateFragment());
+  }
+  updateFragment() {
+    this.fragment.set(window.location.hash);
+  }
   language = inject(Language);
   t = this.language.text;
   basket = inject(Basket);

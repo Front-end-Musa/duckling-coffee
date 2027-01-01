@@ -17,10 +17,14 @@ export function updateSeo(
   doc: Document,
   locale: Locale,
   shop: typeof business,
+  menu = false,
 ) {
   const copy = translations[locale];
-  const title = shop.name + " — " + copy.title;
-  const url = origin + paths[locale];
+  const suffix = menu ? "menu" : "";
+  const title = menu
+    ? copy.menu + " — " + shop.name
+    : shop.name + " — " + copy.title;
+  const url = origin + paths[locale] + suffix;
   doc.documentElement.lang = locale;
   doc.title = title;
   doc
@@ -56,12 +60,16 @@ export function updateSeo(
     add("link", {
       rel: "alternate",
       hreflang: code,
-      href: origin + paths[code],
+      href: origin + paths[code] + suffix,
     });
     if (code !== locale)
       add("meta", { property: "og:locale:alternate", content: locales[code] });
   }
-  add("link", { rel: "alternate", hreflang: "x-default", href: origin + "/" });
+  add("link", {
+    rel: "alternate",
+    hreflang: "x-default",
+    href: origin + "/" + suffix,
+  });
   for (const [key, content] of Object.entries({
     title,
     description: copy.description,

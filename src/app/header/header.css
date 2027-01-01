@@ -3,162 +3,145 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--ink);
-  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
 }
-header {
-  border: 0;
-  gap: clamp(8px, 1.3vw, 20px);
-}
-.brand,
-.cart,
-.lang {
-  flex: none;
-}
-.brand {
-  gap: 8px;
-  font-weight: 650;
-  letter-spacing: -0.05em;
-}
-.brand img {
-  border-radius: 0;
-  height: auto;
-}
-.brand i {
-  color: var(--gold);
-  font: italic 500 1.08em var(--display);
-}
-nav a {
-  min-height: 44px;
-}
-.lang {
-  margin-right: 0;
-  font-size: 13px;
-  letter-spacing: 0.025em;
-  gap: 5px;
-}
+header,
+nav,
 .lang {
   display: flex;
   align-items: center;
-  gap: 0;
+}
+header {
+  height: var(--bar);
+  gap: 24px;
+}
+nav {
+  margin: auto;
+  gap: clamp(24px, 3vw, 48px);
+}
+nav a {
+  font-weight: 550;
+}
+nav [aria-current],
+.lang [aria-current] {
+  text-decoration: underline 3px var(--gold);
+  text-underline-offset: 7px;
+  color: var(--ink);
+}
+.lang {
+  font-size: 14px;
+  color: var(--secondary);
 }
 .lang a {
-  min-height: 44px;
-  min-width: 34px;
-  color: var(--muted);
-}
-.lang a:hover {
-  color: var(--paper);
-}
-.lang a[aria-current="page"] {
-  color: var(--gold);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  width: 44px;
 }
 .cart {
-  background: var(--paper);
-  color: var(--ink);
-  border: 0;
-}
-.cart:hover {
-  background: var(--gold);
-}
-.cart b {
   background: var(--ink);
   color: var(--paper);
-  font-variant-numeric: tabular-nums;
+  padding: 0 18px;
+  border-radius: 28px;
+  min-height: 46px;
+  font-size: 15px;
 }
-@media (max-width: 1050px) {
-  .mobile {
-    order: 1;
-  }
-  nav {
-    display: grid;
-    position: absolute;
-    width: 100%;
-    background: var(--ink);
-    box-shadow: var(--shadow);
-    border-bottom: 1px solid var(--line);
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
-    top: 100%;
-    left: 0;
-    gap: 0;
-    padding: 8px 16px 16px;
-    max-height: calc(100dvh - 80px);
-    overflow: auto;
-  }
-  nav.open {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-  }
-  nav a {
-    justify-content: flex-start;
-    border-bottom: 1px solid var(--line);
-  }
+.cart b {
+  background: var(--gold);
+  color: var(--ink);
+  min-width: 22px;
+  border-radius: 20px;
+  font-size: 13px;
+  line-height: 22px;
 }
-@media (max-width: 440px) {
-  header {
-    gap: 6px;
-  }
-  .brand img {
-    width: 32px;
-  }
-  .brand {
-    font-size: 17px;
-    gap: 4px;
-  }
-  .cart {
-    padding-inline: 9px;
-  }
+.cart:hover {
+  background: #494334;
 }
-@media (max-width: 350px) {
-  .brand {
-    font-size: 15px;
-  }
-  .brand img {
-    width: 26px;
-  }
-}
+.mobile,
 .compact-language {
   display: none;
 }
-@media (max-width: 1150px) {
+@media (max-width: 960px) {
+  header {
+    gap: 8px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .mobile {
+    display: flex;
+    width: 44px;
+    order: 1;
+    font-size: 26px;
+  }
   nav {
-    gap: 14px;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--paper);
+    padding: 8px 5% 20px;
+    box-shadow: 0 16px 18px #24190014;
+  }
+  nav.open {
+    display: grid;
+    gap: 0;
   }
   nav a {
-    font-size: 14px;
+    justify-content: start;
+    min-height: 56px;
+    border-top: 1px solid var(--rule);
   }
-}
-@media (max-width: 460px) {
   .lang {
     display: none;
   }
   .compact-language {
     display: block;
-    margin-left: auto;
-    min-height: 44px;
-    padding: 4px;
-    border: none;
-    background: var(--ink);
-    color: var(--gold);
-    font-weight: bold;
     font-size: 16px;
+    font-weight: 600;
+    background: none;
+    border: 0;
+    min-height: 44px;
+    padding: 0;
+    width: 52px;
   }
 }
-@media (max-width: 360px) {
-  header {
-    gap: 2px;
+@media (max-width: 600px) {
+  header.wrap {
+    width: calc(100% - 24px);
+    gap: 4px;
   }
-  .brand span {
-    display: grid;
-    text-align: left;
-    line-height: 1.05;
+  .brand {
+    font-size: 19px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .cart span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .cart {
-    padding-inline: 6px;
+    padding: 0 10px;
+    gap: 6px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 359px) {
+  .brand {
+    font-size: 16px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  .cart {
+    padding: 0 6px;
+  }
+  .compact-language {
+    width: 46px;
   }
 }

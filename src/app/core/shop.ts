@@ -33,13 +33,14 @@ const preference = "utenok.language";
 export class Language {
   private doc = inject(DOCUMENT);
   private location = inject(PlatformLocation, { optional: true });
+  readonly onMenu = /\/menu\/?$/.test(this.location?.pathname ?? "");
   private initial = preferredLanguage(
     this.location?.pathname.split("/")[1] ?? null,
   );
   private current = signal<Locale>(this.initial);
   readonly paths = paths;
   constructor() {
-    updateSeo(this.doc, this.initial, shop);
+    updateSeo(this.doc, this.initial, shop, this.onMenu);
   }
   readonly locale = this.current.asReadonly();
   readonly options = languages;
@@ -48,19 +49,22 @@ export class Language {
   readonly date = (day: string) => formats[this.locale()].date(day);
   readonly time = (slot: string) => formats[this.locale()].time(slot);
   restore() {
-    if (this.initial !== "ru") {
-      this.select(this.initial);
-      return;
-    }
-    let locale: Locale = "ru";
+    if (this.initial !== "ru") this.select(this.initial);
+    else this.restorePreference();
+    const location = this.doc.defaultView?.location;
+    if (!this.onMenu && location?.hash === "#menu")
+      location.replace(this.path() + "menu");
+  }
+  restorePreference() {
     try {
-      locale = preferredLanguage(
-        this.doc.defaultView?.localStorage.getItem(preference) ?? null,
+      this.apply(
+        preferredLanguage(
+          this.doc.defaultView?.localStorage.getItem(preference) ?? null,
+        ),
       );
     } catch {
-      /* Storage is optional. */
+      this.apply(this.initial);
     }
-    this.apply(locale);
   }
   select(locale: Locale) {
     this.apply(locale);
@@ -70,16 +74,25 @@ export class Language {
       /* Keep the preference in memory for this visit. */
     }
   }
+  path(locale = this.locale()) {
+    return paths[locale];
+  }
+  url(locale = this.locale()) {
+    return this.path(locale) + (this.onMenu ? "menu" : "");
+  }
   private apply(locale: Locale) {
     this.current.set(locale);
     const win = this.doc.defaultView;
-    if (win?.history?.replaceState && win.location.pathname !== paths[locale]) {
+    if (
+      win?.history?.replaceState &&
+      win.location.pathname !== this.url(locale)
+    ) {
       win.history.replaceState(
         win.history.state,
         "",
-        paths[locale] + win.location.search + win.location.hash,
+        this.url(locale) + win.location.search + win.location.hash,
       );
     }
-    updateSeo(this.doc, locale, shop);
+    updateSeo(this.doc, locale, shop, this.onMenu);
   }
 }

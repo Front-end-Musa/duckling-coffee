@@ -17,13 +17,15 @@ try {
       );
       const sample = await page.evaluate(async () => {
         const lcp = [],
-          events = [];
+          events = [],
+          shifts = [];
         const watch = (type, entries, options = {}) => {
           if (!PerformanceObserver.supportedEntryTypes.includes(type)) return;
           new PerformanceObserver((list) =>
             entries.push(...list.getEntries()),
           ).observe({ type, buffered: true, ...options });
         };
+        watch("layout-shift", shifts);
         watch("largest-contentful-paint", lcp);
         watch("event", events, { durationThreshold: 16 });
         // Let entrance animations and the final LCP candidate settle.
@@ -31,6 +33,9 @@ try {
         window.eventsForAudit = events;
         return {
           hero: document.querySelector(".photo img").currentSrc,
+          cls: shifts
+            .filter((s) => !s.hadRecentInput)
+            .reduce((total, s) => total + s.value, 0),
           lcpMs: lcp.at(-1)?.startTime,
           element: lcp.at(-1)?.element?.tagName,
           paints: performance

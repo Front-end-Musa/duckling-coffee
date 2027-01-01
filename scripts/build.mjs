@@ -71,7 +71,7 @@ const stage = mkdtempSync("dist/.build-");
 const root = join(stage, "browser");
 const read = (path) => readFileSync(join(root, path), "utf8");
 const write = (path, data) => writeFileSync(join(root, path), data);
-const routes = ["/", "/kk/", "/en/"];
+const routes = ["/", "/kk/", "/en/"].flatMap((home) => [home, home + "menu"]);
 try {
   execFileSync(
     process.execPath,
@@ -134,8 +134,9 @@ try {
     ].join("\n"),
   );
   for (const path of routes) {
-    const html = read(path.slice(1) + "index.html");
-    const lang = path.split("/")[1] || "ru";
+    const menu = path.endsWith("/menu");
+    const html = read(path.slice(1) + (menu ? "/index.html" : "index.html"));
+    const lang = path.replace(/menu$/, "").split("/")[1] || "ru";
     assert(
       html.includes('lang="' + lang + '"') &&
         html.includes('rel="canonical" href="' + origin + path + '"') &&
@@ -164,7 +165,8 @@ try {
         "WhatsApp missing",
       );
       assert(
-        html.includes('class="menu-card') && html.includes('class="photo"'),
+        html.includes('class="menu-card') &&
+          (menu || html.includes('class="photo"')),
         "Missing products or hero",
       );
     }
@@ -172,7 +174,12 @@ try {
       if (value.startsWith("https://") || value.startsWith("tel:")) continue;
       const [file, id] = value.split("#");
       if (id)
-        assert(html.includes('id="' + id + '"'), "Missing fragment " + id);
+        assert(
+          (file ? read(file.slice(1) + "index.html") : html).includes(
+            'id="' + id + '"',
+          ),
+          "Missing fragment " + id,
+        );
       assert(
         existsSync(join(root, file, file.endsWith("/") ? "index.html" : "")),
         "Missing file " + file,

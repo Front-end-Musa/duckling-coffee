@@ -81,12 +81,17 @@ export class BasketPanel {
   stop() {
     clearInterval(this.timer);
   }
+  browse() {
+    if (!this.lang.onMenu) window.location.assign(this.lang.path() + "menu");
+  }
   show() {
+    this.basket.recentAddition.set(null);
     this.step.set("basket");
     this.dialog().nativeElement.showModal();
   }
   go(step: "basket" | "pickup" | "review") {
     this.stop();
+    this.dialog().nativeElement.querySelector(".contents")?.scrollTo(0, 0);
     this.step.set(step);
     this.heading().nativeElement.focus();
     if (step === "basket") return;
@@ -139,14 +144,18 @@ export class BasketPanel {
     }
     return true;
   }
+  copying = signal(false);
   async copy() {
-    if (!this.ready()) return;
+    if (this.copying() || !this.ready()) return;
+    this.copying.set(true);
     const order = this.message();
     try {
       await navigator.clipboard.writeText(order);
       this.copied.set(order);
     } catch {
       this.manual.set(true);
+    } finally {
+      this.copying.set(false);
     }
   }
 }
