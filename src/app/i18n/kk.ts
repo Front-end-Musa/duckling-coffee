@@ -28,6 +28,7 @@ export const kk = {
   aiEnhanced: "AI көмегімен өңделген фото",
   seeMenu: "Мәзірді көру",
   directions: "Қалай жетуге болады",
+  mapName: "2GIS",
   previous: "Артқа",
   next: "Алға",
   close: "Жабу",

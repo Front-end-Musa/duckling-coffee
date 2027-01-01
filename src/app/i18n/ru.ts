@@ -27,6 +27,7 @@ export const ru = {
   aiEnhanced: "Фото улучшено ИИ",
   seeMenu: "Смотреть меню",
   directions: "Как добраться",
+  mapName: "2ГИС",
   previous: "Назад",
   next: "Вперёд",
   close: "Закрыть",

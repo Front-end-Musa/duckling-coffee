@@ -16,7 +16,7 @@ import { provideRouter, RouterOutlet } from "@angular/router";
 import { cafeZone } from "./preorder/schedule";
 import { Menu } from "./menu/menu";
 import { Home } from "./home/home";
-import { Language, shop, phone, chat } from "./core/shop";
+import { Language, shop } from "./core/shop";
 import { Header } from "./header/header";
 
 import { BasketPanel } from "./basket/panel";
@@ -47,7 +47,7 @@ export const config: ApplicationConfig = {
     <router-outlet />
     <footer>
       @let locale = lang.locale();
-      <div class="foot">
+      <div class="foot wrap">
         <a class="brand" [href]="lang.path() + '#top'">
           <img
             class="brand-image"
@@ -62,6 +62,7 @@ export const config: ApplicationConfig = {
           <a [href]="lang.path() + 'menu'">{{ t("menu") }}</a>
           <a [href]="lang.path() + '#location'">{{ t("contact") }}</a>
         </nav>
+        <div class="footer-divider" aria-hidden="true"></div>
         <address>
           {{ shop.city[locale] }}, {{ shop.street[locale] }}<br />{{
             shop.complex[locale]
@@ -71,21 +72,12 @@ export const config: ApplicationConfig = {
           }
         </address>
         <div class="foot-links">
+          <a class="map" [href]="shop.map" target="_blank" rel="noopener"
+            >{{ t("mapName") }} ↗</a
+          >
           <a [href]="shop.instagram" target="_blank" rel="noopener"
             >Instagram ↗</a
           >
-          <a class="map" [href]="shop.map" target="_blank" rel="noopener"
-            >2GIS ↗</a
-          >
-          <a [href]="shop.reviews" target="_blank" rel="noopener"
-            >{{ t("readReviews") }} ↗</a
-          >
-          @if (phone) {
-            <a [href]="'tel:' + phone">{{ phone }}</a>
-          }
-          @if (chat) {
-            <a [href]="chat">WhatsApp ↗</a>
-          }
         </div>
         <small class="legal">© {{ year() }} {{ shop.name }}</small>
       </div>
@@ -97,8 +89,6 @@ export class App {
   readonly requested = signal(false);
   private readonly panel = viewChild<BasketPanel>("panel");
   shop = shop;
-  phone = phone;
-  chat = chat;
 
   private yearFormat = new Intl.DateTimeFormat("en", {
     year: "numeric",

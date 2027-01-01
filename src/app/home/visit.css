@@ -51,8 +51,7 @@ small {
   object-fit: contain;
   background: var(--ink);
 }
-.tools,
-.contacts {
+.tools {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -69,20 +68,56 @@ small {
 .tools button:first-child {
   transform: rotate(180deg);
 }
-.contacts {
-  flex-wrap: wrap;
-  margin-block: 12px 24px;
-  gap: 4px 24px;
-}
-.contacts a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 #location {
   align-items: start;
+  padding-block: clamp(40px, 5vw, 64px);
 }
-address {
-  margin-top: 0;
+#location address {
+  margin: 0;
+  font: 400 16px/1.5 system-ui, sans-serif;
+}
+.location-details {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.location-details > p {
+  margin: 0;
+  color: var(--secondary);
+  font: 400 15px/1.5 system-ui, sans-serif;
+}
+.directions {
+  width: 100%;
+  max-width: 380px;
+  min-height: 56px;
+  justify-content: center;
+  gap: 10px;
+  padding-inline: 20px;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+}
+.directions ui-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+.contacts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+}
+.contacts a {
+  min-height: 44px;
+  color: var(--secondary);
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (max-width: 760px) {
   .split {
@@ -94,5 +129,17 @@ address {
   }
   .spread {
     gap: 12px;
+  }
+  #location {
+    padding-block: 40px 36px;
+  }
+  .location-details {
+    width: 100%;
+  }
+  .directions {
+    max-width: none;
+  }
+  .contacts {
+    gap: 4px 20px;
   }
 }

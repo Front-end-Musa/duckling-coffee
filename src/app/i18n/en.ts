@@ -28,6 +28,7 @@ export const en = {
   aiEnhanced: "AI-enhanced photo",
   seeMenu: "View menu",
   directions: "Get directions",
+  mapName: "2GIS",
   previous: "Previous",
   next: "Next",
   close: "Close",

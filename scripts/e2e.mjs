@@ -9,7 +9,7 @@ const sizes = [
   [360, 800],
   [375, 812],
   [390, 844],
-  [393, 852],
+  [414, 896],
   [430, 932],
   [768, 1024],
   [1024, 768],
@@ -42,7 +42,7 @@ for (const engine of process.argv.length > 2
         [
           document.documentElement,
           ...document.querySelectorAll(
-            "header, .menu-card, .product-buy, .hero, .foot, dialog[open], dialog[open] .contents, dialog[open] .checkout, .custom-content",
+            "header, .menu-card, .product-buy, .hero, #location, .location-details, .contacts, .directions, .foot, .foot nav, .foot address, .foot-links, dialog[open], dialog[open] .contents, dialog[open] .checkout, .custom-content",
           ),
         ]
           .filter((el) => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
@@ -110,6 +110,12 @@ for (const engine of process.argv.length > 2
           });
         }
       }
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await overflow(lang + " footer");
+      await audit(lang + " footer");
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.setViewportSize({ width: 1440, height: 900 });
       console.log(lang, "layout checked");
       await audit(lang);
     }
