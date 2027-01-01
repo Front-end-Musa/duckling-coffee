@@ -127,6 +127,7 @@ small,
   text-align: right;
 }
 .clear {
+  display: flex;
   margin: 10px auto 24px;
 }
 .checkout {
@@ -272,7 +273,53 @@ small,
 .top h2 {
   font-size: clamp(24px, 7vw, 32px);
 }
-.schedule label,.surface>* {min-width:0}
-.schedule select{padding-inline:6px}
-.top h2,.checkout button,.checkout a,.floating{overflow-wrap:anywhere}
-@media(max-width:380px){.schedule{grid-template-columns:1fr}.floating{font-size:14px;padding-inline:12px}}
+.schedule label,
+.surface > * {
+  min-width: 0;
+}
+.schedule select {
+  padding-inline: 6px;
+}
+.top h2,
+.checkout button,
+.checkout a,
+.floating {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .schedule {
+    grid-template-columns: 1fr;
+  }
+  .floating {
+    font-size: 14px;
+    padding-inline: 12px;
+  }
+}
+.checkout button,
+.checkout .primary,
+.confirm button {
+  display: flex;
+}
+.confirm h3 {
+  margin-bottom: 16px;
+}
+.empty h3 {
+  font-size: 28px;
+}
+.floating {
+  justify-content: flex-start;
+}
+.basket-label {
+  min-width: 0;
+  text-align: left;
+}
+.recent {
+  display: block;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.floating b, .floating ui-icon {
+  flex: none;
+}

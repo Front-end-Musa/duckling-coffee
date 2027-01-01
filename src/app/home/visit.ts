@@ -1,3 +1,4 @@
+import { Menu } from "../menu/menu";
 import { PhotoSet } from "../shared/photo-set";
 import {
   ChangeDetectionStrategy,
@@ -11,7 +12,7 @@ import { Icon } from "../shared/icon";
 
 @Component({
   selector: "shop-visit",
-  imports: [PhotoSet, Icon],
+  imports: [PhotoSet, Icon, Menu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./visit.html",
   styleUrl: "./visit.css",
@@ -22,7 +23,7 @@ export class Visit {
   shop = shop;
   phone = phone;
   chat = chat;
-  photos = photos;
+  photos = photos.slice(1);
   reviews = shop.testimonials.filter((r) => r.approved);
   rating = signal<number | null>(null);
   constructor() {
@@ -41,7 +42,7 @@ export class Visit {
   private start?: Touch;
   move(step: number) {
     this.current.update(
-      (index) => (index + step + photos.length) % photos.length,
+      (index) => (index + step + this.photos.length) % this.photos.length,
     );
   }
   begin(event: TouchEvent) {

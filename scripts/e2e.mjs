@@ -4,7 +4,18 @@ import { shopPage } from "./browser.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const widths = [320, 375, 390, 430, 768, 1024, 1440, 1920];
+const sizes = [
+  [320, 568],
+  [360, 800],
+  [375, 812],
+  [390, 844],
+  [393, 852],
+  [430, 932],
+  [768, 1024],
+  [1024, 768],
+  [1440, 900],
+  [1920, 1080],
+];
 const engines = { firefox, chromium, webkit, chrome: chromium };
 const output = "test-results";
 await mkdir(output, { recursive: true });
@@ -14,7 +25,11 @@ for (const engine of process.argv.length > 2
   let browser;
   try {
     browser = await engines[engine].launch(
-      engine === "chrome" ? { channel: "chrome" } : {},
+      engine === "webkit" && process.env.WEBKIT_PATH
+        ? { executablePath: process.env.WEBKIT_PATH }
+        : engine === "chrome"
+          ? { channel: "chrome" }
+          : {},
     );
     console.log(engine, browser.version());
     const { page: p, errors } = await shopPage(browser, 390);
@@ -63,8 +78,8 @@ for (const engine of process.argv.length > 2
         else await click('.lang a[lang="' + lang + '"]');
         await wait('html[lang="' + lang + '"]');
       }
-      for (const width of widths) {
-        await p.setViewportSize({ width, height: width <= 430 ? 800 : 960 });
+      for (const [width, height] of sizes) {
+        await p.setViewportSize({ width, height });
         await p.evaluate(() => document.fonts.ready.then(() => true));
         await p.waitForFunction(
           () => document.querySelector(".photo img").naturalWidth > 0,
@@ -98,6 +113,7 @@ for (const engine of process.argv.length > 2
       console.log(lang, "layout checked");
       await audit(lang);
     }
+    await p.evaluate(() => document.fonts.ready.then(() => true));
     await p.reload();
     await wait("html[lang=en]");
     assert.equal(
@@ -109,7 +125,7 @@ for (const engine of process.argv.length > 2
       await loc(".map").getAttribute("href"),
     );
     assert.equal(
-      await loc(".contacts a").getAttribute("href"),
+      await loc(".contacts a[href*=instagram]").getAttribute("href"),
       "https://instagram.com/utyonok.coffee.astana",
     );
     assert.equal(
@@ -124,8 +140,16 @@ for (const engine of process.argv.length > 2
       ),
     );
     await click(".lang a[lang=ru]");
-    await click('nav a[href$="#menu"]');
-    await p.waitForURL("**/#menu");
+    await click(".actions .primary");
+    await p.waitForURL("**/menu");
+    await wait(".category-rail");
+    await p.goBack();
+    await wait(".hero");
+    await click('nav a[href$="/menu"]');
+    await p.waitForURL("**/menu");
+    await p.goto("http://localhost/menu");
+    await wait(".category-rail");
+    await audit("menu");
     await loc(".menu-detail").focus();
     await key("Enter");
     await wait(".product-dialog[open]");
@@ -138,9 +162,10 @@ for (const engine of process.argv.length > 2
     await click(".cart");
     await wait(".empty");
     await key("Escape");
-    await p.setViewportSize({ width: 320, height: 740 });
+    await p.setViewportSize({ width: 320, height: 568 });
     await p.selectOption(".compact-language", "kk");
     await wait("html[lang=kk]");
+    await p.evaluate(() => document.fonts.ready.then(() => true));
     await p.selectOption(".compact-language", "ru");
     await wait("html[lang=ru]");
     await audit("mobile");
@@ -151,11 +176,47 @@ for (const engine of process.argv.length > 2
       await loc(".mobile").evaluate((el) => el === document.activeElement),
     );
     await p.tap(".category-pill:nth-child(4)");
-    await wait(".menu-empty");
+    await wait(".category-pill:nth-child(4).active");
+    assert.equal(await p.locator(".menu-card").count(), 1);
+    await Promise.all([
+      wait(".floating .recent"),
+      wait(".menu-card .stepper"),
+      p.tap(".menu-card .quick-add"),
+    ]);
+    const count = async (expected) =>
+      await p.waitForFunction(
+        (n) =>
+          document.querySelector(".cart b").textContent.trim() === String(n),
+        expected,
+      );
+    await count(1);
+    await p.tap(".menu-card .stepper button:last-child");
+    await count(2);
+    await p.tap(".menu-card .stepper button:first-child");
+    await count(1);
+    await click(".cart");
+    await click(".links button:last-child");
+    await wait(".empty");
+    await click(".dismiss");
+    await count(0);
+    for (const button of await p.locator(".category-pill").all()) {
+      await button.tap();
+      await p.waitForFunction(
+        (el) => el.getAttribute("aria-pressed") === "true",
+        await button.elementHandle(),
+      );
+      assert((await p.locator(".menu-card").count()) > 0);
+    }
     await click(".category-pill:nth-child(2)");
+    await wait(".category-pill:nth-child(2).active");
     assert.equal(await p.locator(".menu-card").count(), 2);
     await click(".category-pill");
-    await p.tap(".menu-detail");
+    await wait(".category-pill:first-child.active");
+    await p.tap(".menu-card:first-child .quick-add");
+    await wait(".product-dialog[open]");
+    await count(0);
+    await click(".product-dialog .close");
+    await p.tap(".menu-card:first-child .menu-image-wrap");
     await wait(".product-dialog[open]");
     await overflow("config");
     await audit("config");
@@ -164,12 +225,19 @@ for (const engine of process.argv.length > 2
     await p.screenshot({ path: output + "/" + engine + "config2.png" });
     assert(await p.locator("[name=size]").last().isChecked());
     await p.locator("[name=milk]").last().check();
+    await p.waitForFunction(
+      () =>
+        document.querySelector(".dialog-add").textContent.replace(/\D/g, "") ===
+        "1800",
+    );
     await p.locator("[name=syrup]").nth(1).check();
     await click(".option-group .stepper button:last-of-type");
     await click(".quantity button:last-of-type");
     await p.fill(".notes-label textarea", "test note");
     await click(".dialog-add");
     await wait(".floating");
+    await count(2);
+    await p.evaluate(() => document.fonts.ready.then(() => true));
     await p.reload();
     await wait(".floating");
     await click(".floating");
@@ -230,15 +298,54 @@ for (const engine of process.argv.length > 2
     await click(".confirm .primary");
     await wait(".empty");
     await key("Escape");
-    await click(".quick-add");
-    await click(".quick-add");
-    await click(".cart");
-    await total(2400);
-    assert.equal(await p.locator(".drawer article").count(), 1);
+    await click(".category-pill:nth-child(2)");
+    await wait(".category-pill:nth-child(2).active");
+    await p.selectOption(".compact-language", "kk");
+    await p.waitForURL("**/kk/menu");
+    await p.evaluate(() => document.fonts.ready.then(() => true));
+    await p.reload();
+    await wait(".category-pill:nth-child(2).active");
+    await p.selectOption(".compact-language", "en");
+    await p.waitForURL("**/en/menu");
+    await p.evaluate(() => document.fonts.ready.then(() => true));
+    await p.reload();
+    await wait("html[lang=en]");
+    await p.selectOption(".compact-language", "ru");
+    await p.waitForURL("**/menu");
+    for (const [width, height] of sizes) {
+      await p.setViewportSize({ width, height });
+      await overflow("menu " + width);
+      await click(".menu-card:first-child .quick-add");
+      await wait(".product-dialog[open]");
+      await overflow("options " + width);
+      await key("Escape");
+      await loc(".product-dialog").waitFor({ state: "hidden" });
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.tap(".mobile");
+    await p.tap('nav a[href$="#about"]');
+    await p.waitForURL("**/#about");
+    await p.goBack();
+    await wait(".category-pill:nth-child(2).active");
+    await p.goto("http://localhost/kk/#menu");
+    await p.waitForURL("**/kk/menu");
+    await wait("html[lang=kk]");
+    await p.evaluate(() => document.fonts.ready.then(() => true));
+    await p.selectOption(".compact-language", "ru");
+    await p.waitForURL("**/menu");
+    await click(".category-pill:first-child");
+    await wait(".category-pill:first-child.active");
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    const beforeY = await p.evaluate(() => window.scrollY);
+    await p.tap(".menu-card:last-child .quick-add");
+    await wait(".product-dialog[open]");
     await key("Escape");
+    await loc(".product-dialog").waitFor({ state: "hidden" });
+    assert(Math.abs((await p.evaluate(() => window.scrollY)) - beforeY) < 2);
+    await p.goto("http://localhost/");
     await click(".spread button");
     await key("ArrowRight");
-    await wait('.viewer img[src="story0.webp"]');
+    await wait('.viewer img[src="story1.webp"]');
     await loc(".viewer img").evaluate((img) => {
       // Synthetic swipe for the gesture handler, independent of device hardware.
       for (const [type, x] of [
@@ -254,7 +361,7 @@ for (const engine of process.argv.length > 2
         img.dispatchEvent(e);
       }
     });
-    await wait('.viewer img[src="story1.webp"]');
+    await wait('.viewer img[src="item1.webp"]');
     await audit("viewer");
     await key("Escape");
     assert(
@@ -265,7 +372,7 @@ for (const engine of process.argv.length > 2
     console.log("flow complete", JSON.stringify(errors));
     assert.deepEqual(errors, []);
   } catch (e) {
-    console.error(engine, e.message.slice(0, 1200));
+    console.error(engine, e.stack.slice(0, 1500));
     process.exitCode = 1;
   } finally {
     await browser?.close();

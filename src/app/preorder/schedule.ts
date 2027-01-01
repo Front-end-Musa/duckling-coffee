@@ -6,8 +6,20 @@ export interface Schedule {
   preparationMinutes: number;
   intervalMinutes: number;
 }
+// Kazakhstan moved to UTC+5 in March 2024. Probe a known date so updated
+// time-zone databases retain authority over any future offset changes.
+const zone = "Asia/Almaty";
+const probe = new Intl.DateTimeFormat("en-GB", {
+  timeZone: zone,
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+export const cafeZone =
+  probe.format(Date.UTC(2024, 3, 1)) === "06"
+    ? "Etc/GMT-5" // IANA Etc signs are reversed.
+    : zone;
 const localClock = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Asia/Almaty",
+  timeZone: cafeZone,
   year: "numeric",
   month: "2-digit",
   day: "2-digit",

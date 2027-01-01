@@ -1,6 +1,6 @@
 # Утенок coffee
 
-Static Angular 22 storefront for a café in Astana. Russian, Kazakh and English pages are prerendered at `/`, `/kk/` and `/en/`. The browser builds a price-free takeaway draft. Staff quote the price and confirm the order in WhatsApp. There is no backend, payment integration, analytics service or admin dashboard.
+Static Angular 22 storefront for a café in Astana. Russian, Kazakh and English pages are prerendered at `/`, `/kk/` and `/en/`. The matching order pages are `/menu`, `/kk/menu` and `/en/menu`. See [the redesign and QA report](QA.md). The browser builds a price-free takeaway draft. Staff quote the price and confirm the order in WhatsApp. There is no backend, payment integration, analytics service or admin dashboard.
 
 **Delivery status** — The demo is configured. The production profile intentionally starts empty. [Owner inputs](CLIENT_REQUIREMENTS.md) and [launch checks](LAUNCH_CHECKLIST.md) are required before release.
 

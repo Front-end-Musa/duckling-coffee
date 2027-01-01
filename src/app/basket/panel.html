@@ -1,7 +1,11 @@
 @if(basket.count()){
 <button class="floating" (click)="show()">
-  <ui-icon name="bag" />{{t('basket')}} · @for(count of [basket.count()];track
-  count){<span class="basket-count">{{count}}</span>}
+  <ui-icon name="bag" />
+  <span class="basket-label">{{t('basket')}} · {{basket.count()}}
+    @if(basket.recentAddition(); as item){
+      <span class="recent">✓ {{item.name[lang.locale()]}} × {{item.quantity}}</span>
+    }
+  </span>
   <b>{{money(basket.total())}}</b>
 </button>
 }
@@ -91,12 +95,9 @@
         <img width="86" height="86" src="duck.svg" alt="" />
         <h3>{{t('empty')}}</h3>
         <p>{{t('emptyHint')}}</p>
-        <a
-          class="primary"
-          [href]="lang.paths[lang.locale()] + '#menu'"
-          (click)="dialog.close()"
-          >{{t('seeMenu')}}<ui-icon name="arrow"
-        /></a>
+        <button class="primary" (click)="dialog.close(); browse()">
+          {{t('seeMenu')}}<ui-icon name="arrow" />
+        </button>
       </div>
       } @if(basket.count()){
       <button class="clear" (click)="confirm.showModal()">
@@ -128,7 +129,7 @@
           name="arrow"
         />{{step()==="pickup"?t('backBasket'):t('editDetails')}}
       </button>
-      @if(notices){
+      @if(notices && step()==="pickup"){
       <p class="demo">{{notices.preview[lang.locale()]}}</p>
       } @if(step()==="pickup"){
       <h3>{{t('when')}}</h3>
@@ -234,7 +235,13 @@
         (click)="ready() || $event.preventDefault()"
         >{{t('openChat')}}</a
       >}
-      <button [class.primary]="!link()" (click)="copy()">
+      <button
+        [class.primary]="!link()"
+        [disabled]="copying()"
+        [attr.aria-busy]="copying()"
+        aria-live="polite"
+        (click)="copy()"
+      >
         {{copied()===message()?t('copied'):t('copy')}}
       </button>
       }

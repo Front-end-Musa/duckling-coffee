@@ -191,7 +191,7 @@ export const demoText = {
     en: "Illustrative images for the demo",
   },
   demoMenu: {
-    ru: "Демонстрационное меню · цены и состав требуют подтверждения",
+    ru: "Демо-меню · цены и состав не подтверждены",
     kk: "Демо мәзір · бағалар мен құрамы расталмаған",
     en: "Sample menu · prices and ingredients are unconfirmed",
   },
@@ -201,9 +201,9 @@ export const demoText = {
     en: "Sample item · details have yet to be confirmed by the café. Use fictional details only.",
   },
   demoPrices: {
-    ru: "Демо-меню · цены и состав не подтверждены",
-    kk: "Демо мәзір · бағалар мен құрамы расталмаған",
-    en: "Sample menu · prices and ingredients are unconfirmed",
+    ru: "Демо-меню · заказ не отправляется",
+    kk: "Демо мәзір · тапсырыс жіберілмейді",
+    en: "Demo menu · orders are not sent",
   },
   preview: {
     ru: "Демо-режим. Время указано для примера. Доступны просмотр и копирование. Используйте только вымышленные данные.",

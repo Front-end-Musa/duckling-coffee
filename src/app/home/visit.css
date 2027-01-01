@@ -1,173 +1,98 @@
-:host {
-  display: block;
-}
 .split {
   display: grid;
-  grid-template-columns: 2fr 3fr;
-  align-items: start;
-  gap: 5%;
+  grid-template-columns: 1.14fr 1fr;
+  align-items: center;
+  gap: 7%;
   padding-block: var(--section);
+  border-top: 1px solid var(--rule);
 }
-.split > * {
+#about {
+  padding-top: 0;
+  border: 0;
+}
+.story {
+  order: 1;
+}
+.story p,
+address,
+blockquote {
+  font: 400 clamp(19px, 1.65vw, 26px)/1.45 var(--display);
+  margin: 20px 0;
+}
+small {
+  color: var(--secondary);
+}
+.spread {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.spread button {
+  flex: 1.35;
   min-width: 0;
 }
-.duck {
-  margin-top: 36px;
-  transform: rotate(-8deg);
+.spread button + button {
+  flex: 1;
 }
-h3,
-blockquote,
-#reviews p {
-  font: 500 clamp(28px, 3vw, 44px)/1.16 var(--display);
-  letter-spacing: -0.03em;
-  margin: 0;
-  text-wrap: balance;
+.spread img {
+  width: 100%;
+  aspect-ratio: 0.85;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--round);
 }
-h3 {
-  color: var(--gold);
-  margin-bottom: 20px;
+.viewer {
+  padding: 0;
+  max-width: min(90vw, 760px);
 }
-#about p {
-  font-size: var(--body);
-  max-width: 52ch;
+.viewer img {
+  width: 100%;
+  height: 68dvh;
+  object-fit: contain;
+  background: var(--ink);
 }
-.lead,
 .tools,
 .contacts {
   display: flex;
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.lead {
-  justify-content: space-between;
-  margin-bottom: 30px;
-}
-.lead span {
-  font-size: 14px;
-  color: var(--secondary);
-}
-.spread {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr;
-  grid-auto-rows: clamp(170px, 19vw, 290px);
-  gap: clamp(8px, 1.3vw, 20px);
-}
-.spread button {
-  overflow: hidden;
-  border-radius: var(--round);
-  min-height: 0;
-  min-width: 0;
-  background: var(--rule);
-}
-.spread button:first-child,
-.spread button:nth-child(2) {
-  grid-row: span 2;
-}
-.spread button:only-child {
-  grid-column: 1/-1;
-}
-#gallery .spread img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.viewer {
-  width: min(94vw, 1000px);
-  background: var(--ink);
-  padding: 0;
-  color: var(--paper);
-  max-height: 94dvh;
-}
-.viewer::backdrop {
-  background: #151412ed;
-}
-#gallery .viewer img {
-  height: 72dvh;
-  object-fit: contain;
-  aspect-ratio: auto;
-  touch-action: pan-y pinch-zoom;
+  gap: 16px;
 }
 .tools {
-  padding: 14px;
   justify-content: space-between;
-  flex-wrap: nowrap;
+  padding: 12px;
+  font-size: 14px;
   text-align: center;
-  gap: 8px;
 }
 .tools button {
-  flex: none;
-  border: 1px solid var(--line);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  min-width: 44px;
 }
 .tools button:first-child {
   transform: rotate(180deg);
 }
-.tools button:hover {
-  background: var(--gold);
-  color: var(--ink);
-}
-#reviews {
-  background: var(--gold);
-  color: var(--ink);
-}
-#reviews p,
-#reviews a {
-  color: inherit;
-}
-figure {
-  margin: 0 0 30px;
-}
-figcaption {
-  margin-top: 14px;
-}
-#reviews a,
-.contacts a {
-  width: fit-content;
-  border-bottom: 1px solid;
-  min-height: 40px;
-}
-#reviews a {
-  margin-top: 18px;
-}
 .contacts {
-  margin: 16px 0 32px;
-  color: var(--gold);
+  flex-wrap: wrap;
+  margin-block: 12px 24px;
+  gap: 4px 24px;
+}
+.contacts a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#location {
+  align-items: start;
 }
 address {
-  font: 500 clamp(20px, 2vw, 28px)/1.4 var(--display);
-  margin: 0 0 12px;
+  margin-top: 0;
 }
-.primary {
-  width: fit-content;
-  max-width: 100%;
-  height: auto;
-  min-height: 54px;
-  padding-block: 10px;
-  text-align: center;
-}
-@media (max-width: 740px) {
+@media (max-width: 760px) {
   .split {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .duck {
-    display: none;
+  .story {
+    order: 0;
   }
   .spread {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: clamp(150px, 53vw, 300px);
-  }
-  .spread button:first-child,
-  .spread button:nth-child(2) {
-    grid-row: span 1;
-  }
-  .lead {
-    gap: 10px;
-  }
-  .tools {
-    font-size: 13px;
+    gap: 12px;
   }
 }
