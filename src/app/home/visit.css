@@ -88,16 +88,35 @@ small {
   color: var(--secondary);
   font: 400 15px/1.5 system-ui, sans-serif;
 }
+.location-details > .entrance-note {
+  color: var(--ink);
+}
 .directions {
   width: 100%;
   max-width: 380px;
   min-height: 56px;
+  background: #19aa1e;
+  color: #282620;
   justify-content: center;
   gap: 10px;
   padding-inline: 20px;
   font-size: 16px;
   line-height: 1.4;
   text-align: center;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.directions:focus-visible {
+  outline-color: #13649e;
+}
+@media (hover: hover) {
+  .directions:hover {
+    background: #147218;
+    color: #fff;
+  }
+}
+.directions:active {
+  background: #127817;
+  color: #fff;
 }
 .directions ui-icon {
   flex: 0 0 20px;

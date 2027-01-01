@@ -8,6 +8,7 @@ export const en = {
   hours: "Opening hours",
   address: "Address",
   findUs: "Find us",
+  entranceNote: "Entrance from Arnasay Street",
   rating: "2GIS rating",
   country: "Kazakhstan",
   navigation: "Navigation",

@@ -8,6 +8,7 @@ export const kk = {
   hours: "Жұмыс уақыты",
   address: "Мекенжай",
   findUs: "Бізді қалай табуға болады",
+  entranceNote: "Кіру Арнасай көшесі жағынан",
   rating: "2GIS рейтингі",
   country: "Қазақстан",
   navigation: "Шарлау",
